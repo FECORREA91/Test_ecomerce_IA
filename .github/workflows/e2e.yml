@@ -1,0 +1,335 @@
+name: E2E Tests (Playwright + Allure)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '0 5 * * *' # nightly, 05:00 UTC (solo corre sobre la rama por defecto)
+  workflow_dispatch:
+    inputs:
+      browsers:
+        description: 'Browsers to run'
+        type: choice
+        options: [all, chromium, firefox, webkit]
+        default: all
+      grep:
+        description: 'Tag filter (e.g. @smoke). Empty = whole suite'
+        type: string
+        required: false
+        default: ''
+      shards:
+        description: 'Shards per browser'
+        type: choice
+        options: ['1', '2', '4']
+        default: '2'
+      base_url:
+        description: 'Base URL. Empty = vars.BASE_URL or Luma'
+        type: string
+        required: false
+        default: ''
+      include_api:
+        description: 'Run the API project'
+        type: boolean
+        default: true
+      publish_report:
+        description: 'Publish the Allure report to GitHub Pages (even if not main)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.event_name == 'schedule' && 'nightly' || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # inputs.base_url se valida en el job plan (http/https, sin espacios).
+  BASE_URL: ${{ inputs.base_url || vars.BASE_URL || 'https://luma.enablementadobe.com' }}
+  ENV_NAME: ${{ vars.ENV_NAME || 'demo' }}
+
+jobs:
+  # Una sola vez por ejecucion (no por celda de la matriz).
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+
+      - run: npm ci
+
+      - name: Typecheck and lint
+        run: npm run typecheck && npm run lint
+
+      - name: Prettier
+        run: npx prettier --check .
+
+  # Calcula matriz, filtro y publicacion segun el evento y los inputs.
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      grep: ${{ steps.plan.outputs.grep }}
+      run_api: ${{ steps.plan.outputs.run_api }}
+      publish: ${{ steps.plan.outputs.publish }}
+      pass_empty: ${{ steps.plan.outputs.pass_empty }}
+      strict: ${{ steps.plan.outputs.strict }}
+      api_pass_empty: ${{ steps.plan.outputs.api_pass_empty }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - id: plan
+        run: bash .github/scripts/plan.sh
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          IN_BROWSERS: ${{ inputs.browsers }}
+          IN_GREP: ${{ inputs.grep }}
+          IN_SHARDS: ${{ inputs.shards }}
+          IN_BASE_URL: ${{ inputs.base_url }}
+          IN_INCLUDE_API: ${{ inputs.include_api }}
+          IN_PUBLISH: ${{ inputs.publish_report }}
+
+  test:
+    needs: [verify, plan]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+
+      - run: npm ci
+
+      - name: Get Playwright version
+        id: pw
+        run: echo "version=$(npx playwright --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: pw-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-${{ runner.os }}-${{ steps.pw.outputs.version }}-${{ matrix.project }}
+
+      - name: Install Playwright browsers
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps "$PROJECT"
+        env:
+          PROJECT: ${{ matrix.project }}
+
+      - name: Install Playwright system deps (browsers cached)
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps "$PROJECT"
+        env:
+          PROJECT: ${{ matrix.project }}
+
+      - name: Run tests
+        run: npx playwright test --project="$PROJECT" --shard="$SHARD" ${GREP:+--grep "$GREP"} ${PASS_EMPTY:+--pass-with-no-tests}
+        env:
+          PROJECT: ${{ matrix.project }}
+          SHARD: ${{ matrix.shard }}
+          GREP: ${{ needs.plan.outputs.grep }}
+          PASS_EMPTY: ${{ needs.plan.outputs.pass_empty }}
+
+      # Totales y anotaciones (::error / ::warning) desde allure-results; no cambia el reporter de la config.
+      - name: Collect result stats
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/summary.mjs collect allure-results "$CELL" "ci-stats/$CELL_ID.json"
+        env:
+          CELL: ${{ matrix.project }} ${{ matrix.shard }}
+          CELL_ID: ${{ matrix.id }}
+
+      - name: Upload result stats
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci-stats-${{ matrix.id }}
+          path: ci-stats/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Upload Allure results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: allure-results-${{ matrix.id }}
+          path: allure-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      # Tambien con retries: los tests flaky (fallan y luego pasan) dejan su trace.
+      - name: Upload Playwright traces
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results-${{ matrix.id }}
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # Proyecto `api`: HTTP puro, una sola vez por ejecucion y sin instalar navegadores.
+  api:
+    needs: [verify, plan]
+    if: ${{ needs.plan.outputs.run_api == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+
+      - run: npm ci
+
+      # --pass-with-no-tests solo con filtro (@smoke en PR, grep manual); en push/schedule el vacio es un fallo.
+      - name: Run API tests
+        run: npx playwright test --project=api ${PASS_EMPTY:+--pass-with-no-tests} ${GREP:+--grep "$GREP"}
+        env:
+          GREP: ${{ needs.plan.outputs.grep }}
+          PASS_EMPTY: ${{ needs.plan.outputs.api_pass_empty }}
+
+      - name: Collect result stats
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/summary.mjs collect allure-results api ci-stats/api.json
+
+      - name: Upload result stats
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci-stats-api
+          path: ci-stats/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Upload Allure results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: allure-results-api
+          path: allure-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Upload Playwright traces
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results-api
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  report:
+    needs: [plan, test, api]
+    if: ${{ !cancelled() && (needs.test.result != 'skipped' || needs.api.result != 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+
+      - run: npm ci
+
+      - name: Merge Allure results from every shard, browser and API
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: allure-results-*
+          path: allure-results
+          merge-multiple: true
+
+      - name: Download result stats
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: ci-stats-*
+          path: ci-stats
+          merge-multiple: true
+
+      - name: Job summary
+        run: node .github/scripts/summary.mjs render ci-stats >> "$GITHUB_STEP_SUMMARY"
+
+      # Falla si el run ejecuto 0 tests (o una celda en push/schedule); avisa de omitidos en chromium.
+      - name: Check executed tests
+        run: node .github/scripts/summary.mjs check ci-stats "$STRICT"
+        env:
+          STRICT: ${{ needs.plan.outputs.strict }}
+
+      - name: Restore Allure history (trends between runs)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: allure-history
+          key: allure-history-${{ github.ref_name }}-${{ github.run_id }}
+          restore-keys: allure-history-${{ github.ref_name }}-
+
+      - name: Generate Allure report
+        run: npm run allure:generate
+
+      - name: Upload Allure report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: allure-report
+          path: allure-report/
+          retention-days: 30
+
+      - name: Upload GitHub Pages artifact
+        if: ${{ needs.plan.outputs.publish == 'true' }}
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: allure-report/
+
+  deploy-report:
+    needs: [plan, report]
+    if: ${{ !cancelled() && needs.report.result == 'success' && needs.plan.outputs.publish == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
