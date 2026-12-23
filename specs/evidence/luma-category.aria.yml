@@ -1,0 +1,230 @@
+- banner:
+  - text: Default welcome msg!
+  - link "Sign In":
+    - /url: "#"
+  - link "Luma":
+    - /url: index.html
+    - img "Luma"
+  - navigation:
+    - list:
+      - listitem:
+        - link "What's New":
+          - /url: category-women.html
+      - listitem:
+        - link "Women":
+          - /url: category-women.html
+      - listitem:
+        - link "Men":
+          - /url: category-men.html
+      - listitem:
+        - link "Gear":
+          - /url: category-equipment.html
+      - listitem:
+        - link "Training":
+          - /url: category-equipment.html
+      - listitem:
+        - link "Sale":
+          - /url: "#"
+  - textbox "Search entire store here..."
+  - text: 
+  - link " 0":
+    - /url: cart.html
+- link "Home":
+  - /url: index.html
+- text: / Women
+- heading "Women" [level=1]
+- paragraph: Explore our collection of high-performance activewear designed for the modern woman
+- complementary:
+  - heading "Shop By" [level=3]
+  - heading "Category" [level=4]
+  - checkbox "Tops"
+  - text: Tops
+  - checkbox "Bottoms"
+  - text: Bottoms
+  - checkbox "Jackets"
+  - text: Jackets
+  - checkbox "Sports Bras"
+  - text: Sports Bras
+  - heading "Size" [level=4]
+  - checkbox "XS"
+  - text: XS
+  - checkbox "S"
+  - text: S
+  - checkbox "M"
+  - text: M
+  - checkbox "L"
+  - text: L
+  - checkbox "XL"
+  - text: XL
+  - heading "Price" [level=4]
+  - checkbox "Under $50"
+  - text: Under $50
+  - checkbox "$50 - $100"
+  - text: $50 - $100
+  - checkbox "$100 - $200"
+  - text: $100 - $200
+  - heading "Color" [level=4]
+- text: "38 Items Sort By:"
+- combobox:
+  - option "Position" [selected]
+  - option "Name"
+  - 'option "Price: Low to High"'
+  - 'option "Price: High to Low"'
+- img "Sylvia Capri"
+- heading "Sylvia Capri" [level=3]
+- text: $33.60
+- img "Portia Capri"
+- heading "Portia Capri" [level=3]
+- text: $39.20
+- img "Daria Bikram Pant"
+- heading "Daria Bikram Pant" [level=3]
+- text: $40.80
+- img "Sylvia Capri"
+- heading "Sylvia Capri" [level=3]
+- text: $33.60
+- img "Deirdre Relaxed-Fit Capri"
+- heading "Deirdre Relaxed-Fit Capri" [level=3]
+- text: $50.40
+- img "Portia Capri"
+- heading "Portia Capri" [level=3]
+- text: $39.20
+- img "Mimi All-Purpose Short"
+- heading "Mimi All-Purpose Short" [level=3]
+- text: $44.00
+- img "Ana Running Short"
+- heading "Ana Running Short" [level=3]
+- text: $40.00
+- img "Ina Compression Short"
+- heading "Ina Compression Short" [level=3]
+- text: $49.00
+- img "Erika Running Short"
+- heading "Erika Running Short" [level=3]
+- text: $45.00
+- img "Autumn Pullie"
+- heading "Autumn Pullie" [level=3]
+- text: $57.00
+- img "Helena Hooded Fleece"
+- heading "Helena Hooded Fleece" [level=3]
+- text: $55.00
+- img "Helena Hooded Fleece"
+- heading "Helena Hooded Fleece" [level=3]
+- text: $55.00
+- img "Miko Pullover Hoodie"
+- heading "Miko Pullover Hoodie" [level=3]
+- text: $69.00
+- img "Selene Yoga Hoodie"
+- heading "Selene Yoga Hoodie" [level=3]
+- text: $42.00
+- img "Daphne Full-Zip Hoodie"
+- heading "Daphne Full-Zip Hoodie" [level=3]
+- text: $59.00
+- img "Phoebe Zipper Sweatshirt"
+- heading "Phoebe Zipper Sweatshirt" [level=3]
+- text: $59.00
+- img "Cassia Funnel Sweatshirt"
+- heading "Cassia Funnel Sweatshirt" [level=3]
+- text: $48.00
+- img "Ariel Roll Sleeve Sweatshirt"
+- heading "Ariel Roll Sleeve Sweatshirt" [level=3]
+- text: $39.00
+- img "Helena Hooded Fleece"
+- heading "Helena Hooded Fleece" [level=3]
+- text: $55.00
+- img "Eos V-Neck Hoodie"
+- heading "Eos V-Neck Hoodie" [level=3]
+- text: $54.00
+- img "Circe Hooded Ice Fleece"
+- heading "Circe Hooded Ice Fleece" [level=3]
+- text: $68.00
+- img "Prima Compete Bra Top"
+- heading "Prima Compete Bra Top" [level=3]
+- text: $24.00
+- img "Lucia Cross-Fit Bra"
+- heading "Lucia Cross-Fit Bra" [level=3]
+- text: $39.00
+- img "Lucia Cross-Fit Bra"
+- heading "Lucia Cross-Fit Bra" [level=3]
+- text: $39.00
+- img "Antonia Racer Tank"
+- heading "Antonia Racer Tank" [level=3]
+- text: $34.00
+- img "Breathe Easy Tank"
+- heading "Breathe Easy Tank" [level=3]
+- text: $34.00
+- img "Juno Jacket"
+- heading "Juno Jacket" [level=3]
+- text: $77.00
+- img "Adrienne Trek Jacket"
+- heading "Adrienne Trek Jacket" [level=3]
+- text: $57.00
+- img "Jade Yoga Jacket"
+- heading "Jade Yoga Jacket" [level=3]
+- text: $32.00
+- img "Nadia Elements Shell"
+- heading "Nadia Elements Shell" [level=3]
+- text: $69.00
+- img "Neve Studio Dance Jacket"
+- heading "Neve Studio Dance Jacket" [level=3]
+- text: $69.00
+- img "Olivia 1/4 Zip Light Jacket"
+- heading "Olivia 1/4 Zip Light Jacket" [level=3]
+- text: $77.00
+- img "Gwyn Endurance Tee"
+- heading "Gwyn Endurance Tee" [level=3]
+- text: $24.00
+- img "Desiree Fitness Tee"
+- heading "Desiree Fitness Tee" [level=3]
+- text: $24.00
+- img "Karissa V-Neck Tee"
+- heading "Karissa V-Neck Tee" [level=3]
+- text: $32.00
+- img "Diva Gym Tee"
+- heading "Diva Gym Tee" [level=3]
+- text: $32.00
+- img "Radiant Tee"
+- heading "Radiant Tee" [level=3]
+- text: $22.00
+- contentinfo:
+  - heading "About Us" [level=4]
+  - list:
+    - listitem:
+      - link "Our Story":
+        - /url: "#"
+    - listitem:
+      - link "Careers":
+        - /url: "#"
+    - listitem:
+      - link "Press":
+        - /url: "#"
+  - heading "Customer Service" [level=4]
+  - list:
+    - listitem:
+      - link "Contact Us":
+        - /url: "#"
+    - listitem:
+      - link "Shipping & Returns":
+        - /url: "#"
+    - listitem:
+      - link "Size Guide":
+        - /url: "#"
+  - heading "My Account" [level=4]
+  - list:
+    - listitem:
+      - link "Account Dashboard":
+        - /url: account.html
+    - listitem:
+      - link "Orders":
+        - /url: account.html#orders
+    - listitem:
+      - link "Wishlist":
+        - /url: "#"
+  - heading "Follow Us" [level=4]
+  - link "":
+    - /url: "#"
+  - link "":
+    - /url: "#"
+  - link "":
+    - /url: "#"
+  - link "":
+    - /url: "#"
+  - paragraph: © 2024 Luma. All Rights Reserved.

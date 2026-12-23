@@ -1,0 +1,13 @@
+- text: ×
+- button "Sign In"
+- button "Create Account"
+- heading "Create Account" [level=2]
+- text: First Name
+- textbox
+- text: Last Name
+- textbox
+- text: Email
+- textbox
+- text: Password
+- textbox
+- button "Create Account"

@@ -1,0 +1,130 @@
+- banner:
+  - text: This is a demo website used to teach
+  - link "Adobe Experience Platform Data Collection":
+    - /url: https://experienceleague.adobe.com/en/docs/experience-platform/tags/home
+  - link "My Account":
+    - /url: account.html
+  - link "Sign Out":
+    - /url: "#"
+  - link "Luma":
+    - /url: index.html
+    - img "Luma"
+  - navigation:
+    - list:
+      - listitem:
+        - link "What's New":
+          - /url: category-women.html
+      - listitem:
+        - link "Women":
+          - /url: category-women.html
+      - listitem:
+        - link "Men":
+          - /url: category-men.html
+      - listitem:
+        - link "Gear":
+          - /url: category-equipment.html
+      - listitem:
+        - link "Training":
+          - /url: category-equipment.html
+      - listitem:
+        - link "Sale":
+          - /url: "#"
+  - textbox "Search entire store here..."
+  - text: 
+  - link " 0":
+    - /url: cart.html
+- heading "New Luma Yoga Collection" [level=1]
+- paragraph: Get fit and look fab in new seasonal styles
+- link "Shop New Yoga":
+  - /url: category-women.html
+- img "Pants"
+- heading "20% OFF" [level=3]
+- heading "Luma pants when you sign up for SMS" [level=2]
+- link "Shop Pants":
+  - /url: category-women.html
+- img "Tees"
+- heading "Even more ways to mix, match, and motivate" [level=2]
+- link "Shop Tees":
+  - /url: category-men.html
+- img "Erin Recommends"
+- heading "Erin Recommends" [level=3]
+- heading "Take it from Erin - you need active wear that goes the distance" [level=2]
+- link "Shop Erin Recommends":
+  - /url: category-women.html
+- img "Science Meets Performance"
+- heading "Science meets performance in every piece" [level=2]
+- link "Shop Performance Fabrics":
+  - /url: category-equipment.html
+- heading "Hot Sellers" [level=2]
+- img "Sylvia Capri"
+- heading "Sylvia Capri" [level=3]
+- text: $33.60
+- img "Portia Capri"
+- heading "Portia Capri" [level=3]
+- text: $39.20
+- img "Deirdre Relaxed-Fit Capri"
+- heading "Deirdre Relaxed-Fit Capri" [level=3]
+- text: $50.40
+- img "Daphne Full-Zip Hoodie"
+- heading "Daphne Full-Zip Hoodie" [level=3]
+- text: $59.00
+- img "Ariel Roll Sleeve Sweatshirt"
+- heading "Ariel Roll Sleeve Sweatshirt" [level=3]
+- text: $39.00
+- img "Prima Compete Bra Top"
+- heading "Prima Compete Bra Top" [level=3]
+- text: $24.00
+- img "Lucia Cross-Fit Bra"
+- heading "Lucia Cross-Fit Bra" [level=3]
+- text: $39.00
+- img "Lucia Cross-Fit Bra"
+- heading "Lucia Cross-Fit Bra" [level=3]
+- text: $39.00
+- heading "Subscribe to our newsletter" [level=2]
+- paragraph: Be the first to know about new products, sales, and exclusive offers
+- textbox "Enter your email address"
+- button "Subscribe"
+- contentinfo:
+  - heading "About Us" [level=4]
+  - list:
+    - listitem:
+      - link "Our Story":
+        - /url: "#"
+    - listitem:
+      - link "Careers":
+        - /url: "#"
+    - listitem:
+      - link "Press":
+        - /url: "#"
+  - heading "Customer Service" [level=4]
+  - list:
+    - listitem:
+      - link "Contact Us":
+        - /url: "#"
+    - listitem:
+      - link "Shipping & Returns":
+        - /url: "#"
+    - listitem:
+      - link "Size Guide":
+        - /url: "#"
+  - heading "My Account" [level=4]
+  - list:
+    - listitem:
+      - link "Account Dashboard":
+        - /url: account.html
+    - listitem:
+      - link "Orders":
+        - /url: account.html#orders
+    - listitem:
+      - link "Wishlist":
+        - /url: "#"
+  - heading "Follow Us" [level=4]
+  - link "":
+    - /url: "#"
+  - link "":
+    - /url: "#"
+  - link "":
+    - /url: "#"
+  - link "":
+    - /url: "#"
+  - paragraph: © 2024 Luma. All Rights Reserved.

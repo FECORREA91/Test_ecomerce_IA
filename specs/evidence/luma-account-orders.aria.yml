@@ -1,0 +1,96 @@
+- banner:
+  - text: Default welcome msg!
+  - link "My Account":
+    - /url: account.html
+  - link "Sign Out":
+    - /url: "#"
+  - link "Luma":
+    - /url: index.html
+    - img "Luma"
+  - navigation:
+    - list:
+      - listitem:
+        - link "What's New":
+          - /url: category-women.html
+      - listitem:
+        - link "Women":
+          - /url: category-women.html
+      - listitem:
+        - link "Men":
+          - /url: category-men.html
+      - listitem:
+        - link "Gear":
+          - /url: category-equipment.html
+      - listitem:
+        - link "Training":
+          - /url: category-equipment.html
+      - listitem:
+        - link "Sale":
+          - /url: "#"
+  - textbox "Search entire store here..."
+  - text: 
+  - link " 0":
+    - /url: cart.html
+- link "Home":
+  - /url: index.html
+- text: / My Account
+- heading "My Account" [level=1]
+- complementary:
+  - navigation:
+    - link " Dashboard":
+      - /url: "#"
+    - link " My Orders":
+      - /url: "#"
+    - link " Account Information":
+      - /url: "#"
+    - link " Address Book":
+      - /url: "#"
+- heading "My Orders" [level=2]
+- strong: "Order #ORD1797971366858"
+- text: December 22, 2026
+- strong: $209.80
+- text: "Status: Processing Sylvia Capri x 5 $168.00 Subtotal: $168.00 Shipping: $25.00 Tax: $16.80"
+- contentinfo:
+  - heading "About Us" [level=4]
+  - list:
+    - listitem:
+      - link "Our Story":
+        - /url: "#"
+    - listitem:
+      - link "Careers":
+        - /url: "#"
+    - listitem:
+      - link "Press":
+        - /url: "#"
+  - heading "Customer Service" [level=4]
+  - list:
+    - listitem:
+      - link "Contact Us":
+        - /url: "#"
+    - listitem:
+      - link "Shipping & Returns":
+        - /url: "#"
+    - listitem:
+      - link "Size Guide":
+        - /url: "#"
+  - heading "My Account" [level=4]
+  - list:
+    - listitem:
+      - link "Account Dashboard":
+        - /url: account.html
+    - listitem:
+      - link "Orders":
+        - /url: account.html#orders
+    - listitem:
+      - link "Wishlist":
+        - /url: "#"
+  - heading "Follow Us" [level=4]
+  - link "":
+    - /url: "#"
+  - link "":
+    - /url: "#"
+  - link "":
+    - /url: "#"
+  - link "":
+    - /url: "#"
+  - paragraph: © 2024 Luma. All Rights Reserved.

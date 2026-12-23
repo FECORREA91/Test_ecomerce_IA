@@ -1,0 +1,23 @@
+version: 2
+updates:
+  # Mantiene al dia las actions fijadas por SHA (actualiza el SHA y el comentario de version).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ['*']
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+    groups:
+      playwright:
+        patterns: ['@playwright/*', 'playwright*']
+      allure:
+        patterns: ['allure*']

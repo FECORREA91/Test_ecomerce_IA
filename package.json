@@ -1,0 +1,47 @@
+{
+  "name": "qa-playwright-template",
+  "version": "1.0.0",
+  "private": true,
+  "description": "QA automation template: Playwright + TypeScript + Page Object Model + Allure, with a Claude Code setup",
+  "scripts": {
+    "test": "playwright test",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:regression": "playwright test --grep @regression",
+    "test:chromium": "playwright test --project=chromium",
+    "test:headed": "playwright test --headed --project=chromium",
+    "test:debug": "playwright test --debug --project=chromium",
+    "test:ui": "playwright test --ui",
+    "test:flaky": "playwright test --repeat-each=10 --retries=0 --project=chromium",
+    "test:changed": "playwright test --only-changed=HEAD --project=chromium",
+    "test:last-failed": "playwright test --last-failed",
+    "clean": "node -e \"for (const d of ['allure-results','allure-report','test-results','playwright-report']) require('fs').rmSync(d, { recursive: true, force: true })\"",
+    "allure:generate": "allure generate ./allure-results",
+    "allure:open": "allure open ./allure-report",
+    "allure:watch": "allure watch ./allure-results",
+    "report": "npm run allure:generate && npm run allure:open",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "verify": "npm run typecheck && npm run lint && playwright test --list --reporter=list"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@faker-js/faker": "^10.6.0",
+    "@playwright/test": "^1.63.0",
+    "@types/node": "^22.18.0",
+    "allure": "^3.34.1",
+    "allure-js-commons": "^3.12.2",
+    "allure-playwright": "^3.12.2",
+    "dotenv": "^17.4.0",
+    "eslint": "^10.11.0",
+    "eslint-plugin-playwright": "^2.12.0",
+    "prettier": "^3.9.0",
+    "typescript": "^5.9.0",
+    "typescript-eslint": "^8.70.1"
+  },
+  "engines": {
+    "node": ">=20.19"
+  }
+}

@@ -1,0 +1,172 @@
+- generic [active] [ref=f1e1]:
+  - banner [ref=f1e2]:
+    - generic [ref=f1e5]:
+      - generic [ref=f1e6]: Default welcome msg!
+      - link "Sign In" [ref=f1e8] [cursor=pointer]:
+        - /url: "#"
+    - generic [ref=f1e11]:
+      - link [ref=f1e13] [cursor=pointer]:
+        - /url: /index.html
+        - img "Luma" [ref=f1e14]
+      - navigation [ref=f1e15]:
+        - list [ref=f1e16]:
+          - listitem [ref=f1e17]:
+            - link "What's New" [ref=f1e18] [cursor=pointer]:
+              - /url: /category-women.html
+          - listitem [ref=f1e19]:
+            - link "Women" [ref=f1e20] [cursor=pointer]:
+              - /url: /category-women.html
+          - listitem [ref=f1e21]:
+            - link "Men" [ref=f1e22] [cursor=pointer]:
+              - /url: /category-men.html
+          - listitem [ref=f1e23]:
+            - link "Gear" [ref=f1e24] [cursor=pointer]:
+              - /url: /category-equipment.html
+          - listitem [ref=f1e25]:
+            - link "Training" [ref=f1e26] [cursor=pointer]:
+              - /url: /category-equipment.html
+          - listitem [ref=f1e27]:
+            - link "Sale" [ref=f1e28] [cursor=pointer]:
+              - /url: "#"
+      - generic [ref=f1e29]:
+        - generic [ref=f1e30]:
+          - textbox "Search entire store here..." [ref=f1e31]
+          - generic [ref=f1e32]: 
+        - link " 0" [ref=f1e33] [cursor=pointer]:
+          - /url: /cart.html
+          - generic [ref=f1e34]: 
+          - generic [ref=f1e35]: "0"
+  - generic [ref=f1e37]:
+    - link "Home" [ref=f1e38] [cursor=pointer]:
+      - /url: /index.html
+    - text: /
+    - link "Women" [ref=f1e39] [cursor=pointer]:
+      - /url: /category-women.html
+    - text: / Sylvia Capri
+  - generic [ref=f1e42]:
+    - img "Sylvia Capri" [ref=f1e45]
+    - generic [ref=f1e46]:
+      - heading "Sylvia Capri" [level=1] [ref=f1e47]
+      - generic [ref=f1e48]:
+        - generic [ref=f1e49]:
+          - generic [ref=f1e50]: 
+          - generic [ref=f1e51]: 
+          - generic [ref=f1e52]: 
+          - generic [ref=f1e53]: 
+          - generic [ref=f1e54]: 
+        - generic [ref=f1e55]: 23 Reviews
+      - generic [ref=f1e56]: $33.60
+      - generic [ref=f1e57]: Enjoy a sleek, slendering look in new Silvia Capri. Its engineer-designed support fabric feels great and gives the illusion of a slimmer fit.
+      - generic [ref=f1e58]:
+        - generic [ref=f1e59]:
+          - generic [ref=f1e60]: Size
+          - generic [ref=f1e61]:
+            - generic [ref=f1e62] [cursor=pointer]: XS
+            - generic [ref=f1e63] [cursor=pointer]: S
+            - generic [ref=f1e64] [cursor=pointer]: M
+            - generic [ref=f1e65] [cursor=pointer]: L
+            - generic [ref=f1e66] [cursor=pointer]: XL
+        - generic [ref=f1e67]:
+          - generic [ref=f1e68]: Color
+          - generic "Green" [ref=f1e70] [cursor=pointer]
+        - generic [ref=f1e71]:
+          - generic [ref=f1e72]: Quantity
+          - generic [ref=f1e73]:
+            - button "-" [ref=f1e74] [cursor=pointer]
+            - spinbutton [ref=f1e75]: "1"
+            - button "+" [ref=f1e76] [cursor=pointer]
+      - button "Add to Cart" [ref=f1e78] [cursor=pointer]
+      - generic [ref=f1e79]:
+        - generic [ref=f1e80]:
+          - strong [ref=f1e81]: "SKU:"
+          - text: LLWP11.1-28
+        - generic [ref=f1e82]:
+          - strong [ref=f1e83]: "Category:"
+          - text: Women
+  - generic [ref=f1e85]:
+    - generic [ref=f1e86]:
+      - button "Details" [ref=f1e87] [cursor=pointer]
+      - button "Reviews" [ref=f1e88] [cursor=pointer]
+    - generic [ref=f1e89]:
+      - heading "Product Details" [level=3] [ref=f1e90]
+      - list [ref=f1e91]:
+        - listitem [ref=f1e92]: ✓ Breathable, moisture-wicking fabric
+        - listitem [ref=f1e93]: ✓ Four-way stretch for maximum mobility
+        - listitem [ref=f1e94]: ✓ Flatlock seams reduce chafing
+        - listitem [ref=f1e95]: ✓ Antimicrobial treatment prevents odor
+        - listitem [ref=f1e96]: ✓ Made with sustainable materials
+    - text:          
+  - generic [ref=f1e98]:
+    - heading "Related Products" [level=2] [ref=f1e99]
+    - generic [ref=f1e100]:
+      - generic [ref=f1e101] [cursor=pointer]:
+        - img "Portia Capri" [ref=f1e103]
+        - generic [ref=f1e104]:
+          - heading "Portia Capri" [level=3] [ref=f1e105]
+          - generic [ref=f1e106]: $39.20
+      - generic [ref=f1e107] [cursor=pointer]:
+        - img "Daria Bikram Pant" [ref=f1e109]
+        - generic [ref=f1e110]:
+          - heading "Daria Bikram Pant" [level=3] [ref=f1e111]
+          - generic [ref=f1e112]: $40.80
+      - generic [ref=f1e113] [cursor=pointer]:
+        - img "Sylvia Capri" [ref=f1e115]
+        - generic [ref=f1e116]:
+          - heading "Sylvia Capri" [level=3] [ref=f1e117]
+          - generic [ref=f1e118]: $33.60
+      - generic [ref=f1e119] [cursor=pointer]:
+        - img "Deirdre Relaxed-Fit Capri" [ref=f1e121]
+        - generic [ref=f1e122]:
+          - heading "Deirdre Relaxed-Fit Capri" [level=3] [ref=f1e123]
+          - generic [ref=f1e124]: $50.40
+  - contentinfo [ref=f1e125]:
+    - generic [ref=f1e126]:
+      - generic [ref=f1e127]:
+        - generic [ref=f1e128]:
+          - heading "About Us" [level=4] [ref=f1e129]
+          - list [ref=f1e130]:
+            - listitem [ref=f1e131]:
+              - link "Our Story" [ref=f1e132] [cursor=pointer]:
+                - /url: "#"
+            - listitem [ref=f1e133]:
+              - link "Careers" [ref=f1e134] [cursor=pointer]:
+                - /url: "#"
+            - listitem [ref=f1e135]:
+              - link "Press" [ref=f1e136] [cursor=pointer]:
+                - /url: "#"
+        - generic [ref=f1e137]:
+          - heading "Customer Service" [level=4] [ref=f1e138]
+          - list [ref=f1e139]:
+            - listitem [ref=f1e140]:
+              - link "Contact Us" [ref=f1e141] [cursor=pointer]:
+                - /url: "#"
+            - listitem [ref=f1e142]:
+              - link "Shipping & Returns" [ref=f1e143] [cursor=pointer]:
+                - /url: "#"
+            - listitem [ref=f1e144]:
+              - link "Size Guide" [ref=f1e145] [cursor=pointer]:
+                - /url: "#"
+        - generic [ref=f1e146]:
+          - heading "My Account" [level=4] [ref=f1e147]
+          - list [ref=f1e148]:
+            - listitem [ref=f1e149]:
+              - link "Account Dashboard" [ref=f1e150] [cursor=pointer]:
+                - /url: /account.html
+            - listitem [ref=f1e151]:
+              - link "Orders" [ref=f1e152] [cursor=pointer]:
+                - /url: /account.html#orders
+            - listitem [ref=f1e153]:
+              - link "Wishlist" [ref=f1e154] [cursor=pointer]:
+                - /url: "#"
+        - generic [ref=f1e155]:
+          - heading "Follow Us" [level=4] [ref=f1e156]
+          - generic [ref=f1e157]:
+            - link "" [ref=f1e158] [cursor=pointer]:
+              - /url: "#"
+            - link "" [ref=f1e160] [cursor=pointer]:
+              - /url: "#"
+            - link "" [ref=f1e162] [cursor=pointer]:
+              - /url: "#"
+            - link "" [ref=f1e164] [cursor=pointer]:
+              - /url: "#"
+      - paragraph [ref=f1e167]: © 2024 Luma. All Rights Reserved.

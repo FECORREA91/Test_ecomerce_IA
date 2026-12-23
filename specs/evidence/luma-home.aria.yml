@@ -1,0 +1,173 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - generic [ref=e5]:
+      - generic [ref=e6]:
+        - text: This is a demo website used to teach
+        - link "Adobe Experience Platform Data Collection" [ref=e7] [cursor=pointer]:
+          - /url: https://experienceleague.adobe.com/en/docs/experience-platform/tags/home
+      - link "Sign In" [ref=e9] [cursor=pointer]:
+        - /url: "#"
+    - generic [ref=e12]:
+      - link [ref=e14] [cursor=pointer]:
+        - /url: index.html
+        - img "Luma" [ref=e15]
+      - navigation [ref=e16]:
+        - list [ref=e17]:
+          - listitem [ref=e18]:
+            - link "What's New" [ref=e19] [cursor=pointer]:
+              - /url: category-women.html
+          - listitem [ref=e20]:
+            - link "Women" [ref=e21] [cursor=pointer]:
+              - /url: category-women.html
+          - listitem [ref=e22]:
+            - link "Men" [ref=e23] [cursor=pointer]:
+              - /url: category-men.html
+          - listitem [ref=e24]:
+            - link "Gear" [ref=e25] [cursor=pointer]:
+              - /url: category-equipment.html
+          - listitem [ref=e26]:
+            - link "Training" [ref=e27] [cursor=pointer]:
+              - /url: category-equipment.html
+          - listitem [ref=e28]:
+            - link "Sale" [ref=e29] [cursor=pointer]:
+              - /url: "#"
+      - generic [ref=e30]:
+        - generic [ref=e31]:
+          - textbox "Search entire store here..." [ref=e32]
+          - generic [ref=e33]: 
+        - link " 0" [ref=e34] [cursor=pointer]:
+          - /url: cart.html
+          - generic [ref=e35]: 
+          - generic [ref=e36]: "0"
+  - generic [ref=e39]:
+    - heading "New Luma Yoga Collection" [level=1] [ref=e40]
+    - paragraph [ref=e41]: Get fit and look fab in new seasonal styles
+    - link "Shop New Yoga" [ref=e42] [cursor=pointer]:
+      - /url: category-women.html
+  - generic [ref=e45]:
+    - generic [ref=e46]:
+      - img "Pants" [ref=e47]
+      - generic [ref=e48]:
+        - heading "20% OFF" [level=3] [ref=e49]
+        - heading "Luma pants when you sign up for SMS" [level=2] [ref=e50]
+        - link "Shop Pants" [ref=e51] [cursor=pointer]:
+          - /url: category-women.html
+    - generic [ref=e52]:
+      - img "Tees" [ref=e53]
+      - generic [ref=e54]:
+        - heading "Even more ways to mix, match, and motivate" [level=2] [ref=e55]
+        - link "Shop Tees" [ref=e56] [cursor=pointer]:
+          - /url: category-men.html
+    - generic [ref=e57]:
+      - img "Erin Recommends" [ref=e58]
+      - generic [ref=e59]:
+        - heading "Erin Recommends" [level=3] [ref=e60]
+        - heading "Take it from Erin - you need active wear that goes the distance" [level=2] [ref=e61]
+        - link "Shop Erin Recommends" [ref=e62] [cursor=pointer]:
+          - /url: category-women.html
+    - generic [ref=e63]:
+      - img "Science Meets Performance" [ref=e64]
+      - generic [ref=e65]:
+        - heading "Science meets performance in every piece" [level=2] [ref=e66]
+        - link "Shop Performance Fabrics" [ref=e67] [cursor=pointer]:
+          - /url: category-equipment.html
+  - generic [ref=e69]:
+    - heading "Hot Sellers" [level=2] [ref=e70]
+    - generic [ref=e71]:
+      - generic [ref=e72] [cursor=pointer]:
+        - img "Sylvia Capri" [ref=e74]
+        - generic [ref=e75]:
+          - heading "Sylvia Capri" [level=3] [ref=e76]
+          - generic [ref=e77]: $33.60
+      - generic [ref=e78] [cursor=pointer]:
+        - img "Portia Capri" [ref=e80]
+        - generic [ref=e81]:
+          - heading "Portia Capri" [level=3] [ref=e82]
+          - generic [ref=e83]: $39.20
+      - generic [ref=e84] [cursor=pointer]:
+        - img "Deirdre Relaxed-Fit Capri" [ref=e86]
+        - generic [ref=e87]:
+          - heading "Deirdre Relaxed-Fit Capri" [level=3] [ref=e88]
+          - generic [ref=e89]: $50.40
+      - generic [ref=e90] [cursor=pointer]:
+        - img "Daphne Full-Zip Hoodie" [ref=e92]
+        - generic [ref=e93]:
+          - heading "Daphne Full-Zip Hoodie" [level=3] [ref=e94]
+          - generic [ref=e95]: $59.00
+      - generic [ref=e96] [cursor=pointer]:
+        - img "Ariel Roll Sleeve Sweatshirt" [ref=e98]
+        - generic [ref=e99]:
+          - heading "Ariel Roll Sleeve Sweatshirt" [level=3] [ref=e100]
+          - generic [ref=e101]: $39.00
+      - generic [ref=e102] [cursor=pointer]:
+        - img "Prima Compete Bra Top" [ref=e104]
+        - generic [ref=e105]:
+          - heading "Prima Compete Bra Top" [level=3] [ref=e106]
+          - generic [ref=e107]: $24.00
+      - generic [ref=e108] [cursor=pointer]:
+        - img "Lucia Cross-Fit Bra" [ref=e110]
+        - generic [ref=e111]:
+          - heading "Lucia Cross-Fit Bra" [level=3] [ref=e112]
+          - generic [ref=e113]: $39.00
+      - generic [ref=e114] [cursor=pointer]:
+        - img "Lucia Cross-Fit Bra" [ref=e116]
+        - generic [ref=e117]:
+          - heading "Lucia Cross-Fit Bra" [level=3] [ref=e118]
+          - generic [ref=e119]: $39.00
+  - generic [ref=e122]:
+    - heading "Subscribe to our newsletter" [level=2] [ref=e123]
+    - paragraph [ref=e124]: Be the first to know about new products, sales, and exclusive offers
+    - generic [ref=e125]:
+      - textbox "Enter your email address" [required] [ref=e126]
+      - button "Subscribe" [ref=e127] [cursor=pointer]
+  - contentinfo [ref=e128]:
+    - generic [ref=e129]:
+      - generic [ref=e130]:
+        - generic [ref=e131]:
+          - heading "About Us" [level=4] [ref=e132]
+          - list [ref=e133]:
+            - listitem [ref=e134]:
+              - link "Our Story" [ref=e135] [cursor=pointer]:
+                - /url: "#"
+            - listitem [ref=e136]:
+              - link "Careers" [ref=e137] [cursor=pointer]:
+                - /url: "#"
+            - listitem [ref=e138]:
+              - link "Press" [ref=e139] [cursor=pointer]:
+                - /url: "#"
+        - generic [ref=e140]:
+          - heading "Customer Service" [level=4] [ref=e141]
+          - list [ref=e142]:
+            - listitem [ref=e143]:
+              - link "Contact Us" [ref=e144] [cursor=pointer]:
+                - /url: "#"
+            - listitem [ref=e145]:
+              - link "Shipping & Returns" [ref=e146] [cursor=pointer]:
+                - /url: "#"
+            - listitem [ref=e147]:
+              - link "Size Guide" [ref=e148] [cursor=pointer]:
+                - /url: "#"
+        - generic [ref=e149]:
+          - heading "My Account" [level=4] [ref=e150]
+          - list [ref=e151]:
+            - listitem [ref=e152]:
+              - link "Account Dashboard" [ref=e153] [cursor=pointer]:
+                - /url: account.html
+            - listitem [ref=e154]:
+              - link "Orders" [ref=e155] [cursor=pointer]:
+                - /url: account.html#orders
+            - listitem [ref=e156]:
+              - link "Wishlist" [ref=e157] [cursor=pointer]:
+                - /url: "#"
+        - generic [ref=e158]:
+          - heading "Follow Us" [level=4] [ref=e159]
+          - generic [ref=e160]:
+            - link "" [ref=e161] [cursor=pointer]:
+              - /url: "#"
+            - link "" [ref=e163] [cursor=pointer]:
+              - /url: "#"
+            - link "" [ref=e165] [cursor=pointer]:
+              - /url: "#"
+            - link "" [ref=e167] [cursor=pointer]:
+              - /url: "#"
+      - paragraph [ref=e170]: © 2024 Luma. All Rights Reserved.

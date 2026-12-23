@@ -1,0 +1,11 @@
+node_modules
+allure-results
+allure-report
+allure-history
+playwright-report
+test-results
+.auth
+package-lock.json
+specs/drafts
+specs/evidence
+.playwright-mcp

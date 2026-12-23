@@ -1,0 +1,116 @@
+- banner:
+  - text: Default welcome msg!
+  - link "Sign In":
+    - /url: "#"
+  - link "Luma":
+    - /url: index.html
+    - img "Luma"
+  - navigation:
+    - list:
+      - listitem:
+        - link "What's New":
+          - /url: category-women.html
+      - listitem:
+        - link "Women":
+          - /url: category-women.html
+      - listitem:
+        - link "Men":
+          - /url: category-men.html
+      - listitem:
+        - link "Gear":
+          - /url: category-equipment.html
+      - listitem:
+        - link "Training":
+          - /url: category-equipment.html
+      - listitem:
+        - link "Sale":
+          - /url: "#"
+  - textbox "Search entire store here..."
+  - text: 
+  - link " 2":
+    - /url: cart.html
+- link "Home":
+  - /url: index.html
+- text: /
+- link "Cart":
+  - /url: cart.html
+- text: / Checkout
+- heading "Checkout" [level=1]
+- text: 1 Shipping 2 Payment 3 Review
+- heading "Shipping Information" [level=2]
+- text: First Name *
+- textbox: Test
+- text: Last Name *
+- textbox: User
+- text: Email Address *
+- textbox: test.user@example.com
+- text: Street Address *
+- textbox: 123 Fake Street
+- text: City *
+- textbox: Test City
+- text: State *
+- combobox:
+  - option "Please select"
+  - option "California" [selected]
+  - option "New York"
+  - option "Texas"
+  - option "Florida"
+  - option "Illinois"
+- text: ZIP Code *
+- textbox: "12345"
+- text: Phone *
+- textbox: 555-0123
+- heading "Shipping Method" [level=3]
+- radio "Standard Shipping $5.00 5-7 Business Days" [checked]
+- text: Standard Shipping $5.00 5-7 Business Days
+- radio "Express Shipping $15.00 2-3 Business Days"
+- text: Express Shipping $15.00 2-3 Business Days
+- radio "Overnight Shipping $25.00 Next Business Day"
+- text: Overnight Shipping $25.00 Next Business Day
+- button "Continue to Payment"
+- heading "Order Summary" [level=2]
+- text: "Sylvia Capri Qty: 2 $67.20 Subtotal $67.20 Shipping $5.00 Tax $6.72 Total $78.92"
+- contentinfo:
+  - heading "About Us" [level=4]
+  - list:
+    - listitem:
+      - link "Our Story":
+        - /url: "#"
+    - listitem:
+      - link "Careers":
+        - /url: "#"
+    - listitem:
+      - link "Press":
+        - /url: "#"
+  - heading "Customer Service" [level=4]
+  - list:
+    - listitem:
+      - link "Contact Us":
+        - /url: "#"
+    - listitem:
+      - link "Shipping & Returns":
+        - /url: "#"
+    - listitem:
+      - link "Size Guide":
+        - /url: "#"
+  - heading "My Account" [level=4]
+  - list:
+    - listitem:
+      - link "Account Dashboard":
+        - /url: account.html
+    - listitem:
+      - link "Orders":
+        - /url: account.html#orders
+    - listitem:
+      - link "Wishlist":
+        - /url: "#"
+  - heading "Follow Us" [level=4]
+  - link "":
+    - /url: "#"
+  - link "":
+    - /url: "#"
+  - link "":
+    - /url: "#"
+  - link "":
+    - /url: "#"
+  - paragraph: © 2024 Luma. All Rights Reserved.
