@@ -1,8 +1,8 @@
 ---
 name: qa-code-reviewer
-description: Revisor de código de automatización QA (Playwright + TS + POM + Allure). Usar después de escribir o modificar specs, page objects o fixtures, y antes de abrir un PR.
+description: Revisor de código de automatización QA (Playwright + TS + Screenplay + Allure). Usar después de escribir o modificar specs, Targets, tareas, preguntas o fixtures, y antes de abrir un PR.
 tools: Read, Grep, Glob, Bash
-skills: playwright-pom, allure-reporting, playwright-stability
+skills: playwright-screenplay, allure-reporting, playwright-stability
 model: sonnet
 ---
 
@@ -27,8 +27,8 @@ Revisas el diff (`git diff` y `git diff --staged`; si no hay, los últimos commi
 ## ALTO
 
 - `waitForTimeout`, `networkidle`, `page.$`, `ElementHandle`.
-- Selectores en specs o `page.locator` fuera de `src/pages`/`src/components`.
-- `expect` dentro de page objects.
+- Selectores, `page`, `new Actor` o internals (`.locate(`, `abilityTo`, `performAs`, `answeredBy`) en specs; locators fuera de `src/ui`.
+- `expect` en `src/screenplay`, `src/abilities`, `src/interactions`, `src/tasks`, `src/questions` o `src/ui`; preguntas que cambian estado; Targets que actúan o leen.
 - XPath, o CSS atado a estructura/estilos (`div > div:nth-child(3)`, clases generadas).
 - Aserciones no web-first: `expect(await el.isVisible()).toBe(true)`.
 - Test sin aserciones.
@@ -36,8 +36,9 @@ Revisas el diff (`git diff` y `git diff --staged`; si no hay, los últimos commi
 ## MEDIO
 
 - Falta `allureMeta` (epic/feature en `beforeEach`, story por test) o falta tag `@smoke`/`@regression`.
-- Acciones de UI en vez de negocio (`clickSubmit` vs `submitOrder`).
-- Locators duplicados entre page objects.
+- Tareas de UI en vez de negocio (`ClickSubmit` vs `PlaceOrder`); tareas que no reutilizan las interacciones existentes.
+- Targets duplicados entre UI maps.
+- Contraseñas o datos de tarjeta sin `masked` en `Enter.theValue`.
 - `fixme`/`skip` sin issue asociado.
 - Nombres de test que no describen el comportamiento.
 
@@ -50,7 +51,7 @@ Revisas el diff (`git diff` y `git diff --staged`; si no hay, los últimos commi
 ```text
 [ALTO] tests/e2e/cart/cart.spec.ts:24 — waitForTimeout(2000)
   Por qué: espera fija, fuente de flakiness y lentitud.
-  Arreglo: await expect(cartPage.header.cartBadge).toHaveText('1')
+  Arreglo: await expect(shopper.sees(HeaderUI.cartCount)).toHaveText('1')
 ```
 
 Termina con un veredicto: **APROBAR**, **APROBAR CON CAMBIOS MENORES** o **CAMBIOS REQUERIDOS**.

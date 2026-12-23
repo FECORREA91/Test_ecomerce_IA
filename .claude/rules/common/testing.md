@@ -3,7 +3,7 @@
 ## Pirámide
 
 1. **API** (`request` fixture): reglas de negocio, validaciones, preparación de datos. Rápidas y estables.
-2. **E2E UI** (Playwright + POM): journeys críticos del usuario.
+2. **E2E UI** (Playwright + Screenplay): journeys críticos del usuario.
 3. **Visual / accesibilidad**: pantallas clave (`toHaveScreenshot`, auditoría WCAG).
 
 Si un escenario se puede validar por API, no lo automatices por UI.
@@ -18,7 +18,7 @@ Si un escenario se puede validar por API, no lo automatices por UI.
 ## Flujo para un test nuevo
 
 1. Escenario definido (ID del plan, criterio de aceptación).
-2. Page object completo (locators + acciones).
+2. Capa Screenplay completa (Targets + tareas + preguntas).
 3. Spec con AAA, tags y `allureMeta`.
 4. Ejecutar y **ver el test fallar** al menos una vez (romper la aserción a propósito) para confirmar que verifica algo.
 5. `--repeat-each=5` en verde.
@@ -33,13 +33,13 @@ Si un escenario se puede validar por API, no lo automatices por UI.
 ## Estructura AAA
 
 ```typescript
-test('adding a product updates the cart badge', async ({ inventoryPage }) => {
+test('adding a product updates the cart badge', async ({ shopper }) => {
   // Arrange
-  await inventoryPage.goto();
+  await shopper.attemptsTo(Navigate.toProduct(products.sylviaCapri.sku));
   // Act
-  await inventoryPage.addToCart(products.backpack);
+  await shopper.attemptsTo(AddToCart.with({ size: 'M' }));
   // Assert
-  await expect(inventoryPage.header.cartBadge).toHaveText('1');
+  await expect(shopper.sees(HeaderUI.cartCount)).toHaveText('1');
 });
 ```
 

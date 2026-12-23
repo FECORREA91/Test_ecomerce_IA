@@ -1,4 +1,7 @@
 import { test, expect } from '@fixtures';
+import { LastDialog, StoredSession, StoredUsers } from '@questions';
+import { Navigate, Register, Seed, SignIn, SignOut } from '@tasks';
+import { HeaderUI } from '@ui';
 import { allureMeta, Severity } from '@utils/allure';
 import { markKnownDefect } from '@utils/knownDefect';
 
@@ -9,109 +12,88 @@ test.describe('Auth', { tag: ['@auth'] }, () => {
     await allureMeta({ epic: 'Luma Storefront', feature: 'Auth', owner: 'qa-team' });
   });
 
-  test(
-    'LUMA-04 a visitor registers and is signed in',
-    { tag: ['@smoke'] },
-    async ({ homePage, user, storage }) => {
-      await allureMeta({ story: 'Registration', severity: Severity.CRITICAL, tms: 'LUMA-04' });
-      await homePage.goto();
+  test('LUMA-04 a visitor registers and is signed in', { tag: ['@smoke'] }, async ({ shopper, user }) => {
+    await allureMeta({ story: 'Registration', severity: Severity.CRITICAL, tms: 'LUMA-04' });
+    await shopper.attemptsTo(Navigate.toHome());
 
-      const alertText = await homePage.header.register(user);
+    await shopper.attemptsTo(Register.withAccount(user));
 
-      expect(alertText).toBe('Registration successful! You are now logged in.');
-      await expect(homePage.header.signOutLink).toBeVisible();
-      await expect(homePage.header.myAccountLink).toBeVisible();
-      await expect(homePage.header.signInLink).toBeHidden();
-      await expect.poll(async () => (await storage.users()).map((u) => u.email)).toEqual([user.email]);
-      await expect.poll(async () => (await storage.session())?.email).toBe(user.email);
-    },
-  );
+    expect(await shopper.asks(LastDialog.message())).toBe('Registration successful! You are now logged in.');
+    await expect(shopper.sees(HeaderUI.signOutLink)).toBeVisible();
+    await expect(shopper.sees(HeaderUI.myAccountLink)).toBeVisible();
+    await expect(shopper.sees(HeaderUI.signInLink)).toBeHidden();
+    await expect.poll(() => shopper.asks(StoredUsers.emails())).toEqual([user.email]);
+    await expect.poll(() => shopper.asks(StoredSession.email())).toBe(user.email);
+  });
 
-  test(
-    'LUMA-05 a registered user signs in',
-    { tag: ['@smoke'] },
-    async ({ homePage, seed, user, storage }) => {
-      await allureMeta({ story: 'Login', severity: Severity.CRITICAL, tms: 'LUMA-05' });
-      await seed.user(user);
-      await homePage.goto();
+  test('LUMA-05 a registered user signs in', { tag: ['@smoke'] }, async ({ shopper, user }) => {
+    await allureMeta({ story: 'Login', severity: Severity.CRITICAL, tms: 'LUMA-05' });
+    await shopper.attemptsTo(Seed.user(user), Navigate.toHome());
 
-      const alertText = await homePage.header.signIn(user.email, user.password);
+    await shopper.attemptsTo(SignIn.withCredentials(user.email, user.password));
 
-      expect(alertText).toBe('Login successful!');
-      await expect(homePage.header.signOutLink).toBeVisible();
-      await expect(homePage.header.signInLink).toBeHidden();
-      await expect.poll(async () => (await storage.session())?.email).toBe(user.email);
-    },
-  );
+    expect(await shopper.asks(LastDialog.message())).toBe('Login successful!');
+    await expect(shopper.sees(HeaderUI.signOutLink)).toBeVisible();
+    await expect(shopper.sees(HeaderUI.signInLink)).toBeHidden();
+    await expect.poll(() => shopper.asks(StoredSession.email())).toBe(user.email);
+  });
 
-  test(
-    'LUMA-06 a signed-in user signs out',
-    { tag: ['@smoke'] },
-    async ({ homePage, seed, user, storage }) => {
-      await allureMeta({ story: 'Logout', severity: Severity.CRITICAL, tms: 'LUMA-06' });
-      await seed.session(user);
-      await homePage.goto();
-      await expect(homePage.header.signOutLink).toBeVisible();
+  test('LUMA-06 a signed-in user signs out', { tag: ['@smoke'] }, async ({ shopper, user }) => {
+    await allureMeta({ story: 'Logout', severity: Severity.CRITICAL, tms: 'LUMA-06' });
+    await shopper.attemptsTo(Seed.session(user), Navigate.toHome());
+    await expect(shopper.sees(HeaderUI.signOutLink)).toBeVisible();
 
-      const dialogText = await homePage.header.signOut();
+    await shopper.attemptsTo(SignOut.confirming());
 
-      expect(dialogText).toBe('Are you sure you want to sign out?');
-      await expect(homePage.header.signInLink).toBeVisible();
-      await expect(homePage.header.signOutLink).toBeHidden();
-      await expect.poll(() => storage.session()).toBeNull();
-      await expect.poll(async () => (await storage.users()).map((u) => u.email)).toEqual([user.email]);
-    },
-  );
+    expect(await shopper.asks(LastDialog.message())).toBe('Are you sure you want to sign out?');
+    await expect(shopper.sees(HeaderUI.signInLink)).toBeVisible();
+    await expect(shopper.sees(HeaderUI.signOutLink)).toBeHidden();
+    await expect.poll(() => shopper.asks(StoredSession.current())).toBeNull();
+    await expect.poll(() => shopper.asks(StoredUsers.emails())).toEqual([user.email]);
+  });
 
   test(
     'LUMA-17 registering an existing email is rejected',
     { tag: ['@regression'] },
-    async ({ homePage, seed, user, storage }) => {
+    async ({ shopper, user }) => {
       await allureMeta({ story: 'Registration', severity: Severity.CRITICAL, tms: 'LUMA-17' });
-      await seed.user(user);
-      await homePage.goto();
+      await shopper.attemptsTo(Seed.user(user), Navigate.toHome());
 
-      const alertText = await homePage.header.register(user);
+      await shopper.attemptsTo(Register.withAccount(user));
 
-      expect(alertText).toBe('Email already registered');
-      await expect.poll(async () => (await storage.users()).length).toBe(1);
-      await expect.poll(() => storage.session()).toBeNull();
+      expect(await shopper.asks(LastDialog.message())).toBe('Email already registered');
+      await expect.poll(async () => (await shopper.asks(StoredUsers.all())).length).toBe(1);
+      await expect.poll(() => shopper.asks(StoredSession.current())).toBeNull();
     },
   );
 
-  test(
-    'LUMA-18 a wrong password does not sign in',
-    { tag: ['@regression'] },
-    async ({ homePage, seed, user, storage }) => {
-      await allureMeta({ story: 'Login', severity: Severity.CRITICAL, tms: 'LUMA-18' });
-      await seed.user(user);
-      await homePage.goto();
+  test('LUMA-18 a wrong password does not sign in', { tag: ['@regression'] }, async ({ shopper, user }) => {
+    await allureMeta({ story: 'Login', severity: Severity.CRITICAL, tms: 'LUMA-18' });
+    await shopper.attemptsTo(Seed.user(user), Navigate.toHome());
 
-      const alertText = await homePage.header.signIn(user.email, `${user.password}${WRONG_PASSWORD_SUFFIX}`);
+    await shopper.attemptsTo(SignIn.withCredentials(user.email, `${user.password}${WRONG_PASSWORD_SUFFIX}`));
 
-      expect(alertText).toBe('Invalid email or password');
-      await expect(homePage.header.signOutLink).toBeHidden();
-      await expect.poll(() => storage.session()).toBeNull();
-    },
-  );
+    expect(await shopper.asks(LastDialog.message())).toBe('Invalid email or password');
+    await expect(shopper.sees(HeaderUI.signOutLink)).toBeHidden();
+    await expect.poll(() => shopper.asks(StoredSession.current())).toBeNull();
+  });
 
   test(
     'LUMA-33 the stored password is not reversible Base64',
     { tag: ['@regression', '@known-defect'] },
-    async ({ homePage, user, storage }, testInfo) => {
+    async ({ shopper, user }, testInfo) => {
       await allureMeta({ story: 'Credential storage', severity: Severity.NORMAL, tms: 'LUMA-33' });
       markKnownDefect(testInfo, {
         id: 'LUMA-33',
         summary: 'la contraseña se guarda en localStorage como btoa(password), reversible',
         errorPattern: /Expected: false\s+Received: true/,
       });
-      await homePage.goto();
-      await homePage.header.register(user);
-      await expect(homePage.header.signOutLink).toBeVisible();
-      await expect.poll(async () => (await storage.users()).length).toBe(1);
+      await shopper.attemptsTo(Navigate.toHome(), Register.withAccount(user));
+      await expect(shopper.sees(HeaderUI.signOutLink)).toBeVisible();
+      await expect.poll(async () => (await shopper.asks(StoredUsers.all())).length).toBe(1);
 
       // A boolean, so neither the password nor its encoding reaches the report.
-      await expect.poll(() => storage.storesPasswordAsBase64(user)).toBe(false);
+      await expect.poll(() => shopper.asks(StoredUsers.storePasswordAsBase64For(user))).toBe(false);
     },
   );
 });

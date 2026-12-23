@@ -1,8 +1,8 @@
 import { test } from '@playwright/test';
 
 /**
- * Method decorator that wraps a page-object action in `test.step`, so every
- * business action shows up as a named step in the Playwright and Allure reports.
+ * Method decorator that wraps a method of a typed API client (`src/api`) in `test.step`, so every
+ * call shows up as a named step in the Playwright and Allure reports.
  *
  * Use `{0}`, `{1}`... placeholders to interpolate method arguments.
  *

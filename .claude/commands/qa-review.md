@@ -1,5 +1,5 @@
 ---
-description: Revisa los cambios de automatización (specs, page objects, fixtures) antes de un commit o PR.
+description: Revisa los cambios de automatización (specs, Targets, tareas, preguntas, fixtures) antes de un commit o PR.
 argument-hint: '[rama o rango de commits; por defecto, cambios sin commitear]'
 ---
 

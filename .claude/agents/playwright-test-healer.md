@@ -49,7 +49,7 @@ Key principles:
 # Convenciones de este repo (obligatorias, prevalecen sobre lo anterior)
 
 - **Clasifica antes de arreglar**: defecto del test (locator, espera, dato), defecto de la aplicación o problema de entorno. Solo se arregla el test si el test está mal.
-- **Arregla en la capa correcta**: un locator roto se corrige en `src/pages/` o `src/components/`, nunca añadiendo selectores al spec. Los specs importan `test`/`expect` desde `@fixtures`.
+- **Arregla en la capa correcta**: un locator roto se corrige en su Target de `src/ui/`; un flujo que cambió, en la tarea de `src/tasks/` o la interacción de `src/interactions/`. Nunca añadas selectores ni `page` al spec. Los specs importan `test`/`expect` desde `@fixtures` y solo usan el actor `shopper` (`attemptsTo`, `asks`, `sees`).
 - Prohibido: `waitForTimeout`, `networkidle`, `page.$`, XPath, `force: true` para tapar un problema y aflojar una aserción para que pase.
 - **Defecto de la aplicación**: no cambies la aserción. Marca el test con `test.fixme()` solo si hay un issue, añade `allureMeta({ issue: '<ID>' })` y un comentario con lo observado. Sin issue, deja el test fallando y repórtalo.
 - Tras corregir, confirma estabilidad: `npx playwright test <spec> --project=chromium --repeat-each=3` y `npm run verify`.

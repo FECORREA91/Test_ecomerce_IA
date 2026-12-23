@@ -1,4 +1,6 @@
 import { test, expect } from '@fixtures';
+import { Navigate } from '@tasks';
+import { HomeUI } from '@ui';
 import { allureMeta, Severity } from '@utils/allure';
 
 /**
@@ -13,11 +15,11 @@ test.describe('Seed', { tag: ['@seed'] }, () => {
     await allureMeta({ epic: 'Framework', feature: 'Seed', owner: 'qa-team' });
   });
 
-  test('home page shows the hero heading', { tag: ['@smoke'] }, async ({ homePage }) => {
+  test('home page shows the hero heading', { tag: ['@smoke'] }, async ({ shopper }) => {
     await allureMeta({ story: 'Home page opens', severity: Severity.NORMAL });
 
-    await homePage.goto();
+    await shopper.attemptsTo(Navigate.toHome());
 
-    await expect(homePage.heroHeading).toHaveText('New Luma Yoga Collection');
+    await expect(shopper.sees(HomeUI.heroHeading)).toHaveText('New Luma Yoga Collection');
   });
 });

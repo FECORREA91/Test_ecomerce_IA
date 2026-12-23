@@ -30,7 +30,7 @@ test.beforeEach(async () => {
   await allureMeta({ epic: 'Shopping', feature: 'Cart', owner: 'qa-team' }); // nivel suite
 });
 
-test('adding a product updates the cart badge', { tag: ['@smoke', '@cart'] }, async ({ inventoryPage }) => {
+test('adding a product updates the cart badge', { tag: ['@smoke', '@cart'] }, async ({ shopper }) => {
   await allureMeta({ story: 'Add to cart', severity: Severity.CRITICAL, tms: 'TC-12', issue: 'SHOP-431' });
   // ...
 });
@@ -43,7 +43,7 @@ test('adding a product updates the cart badge', { tag: ['@smoke', '@cart'] }, as
 
 ### Pasos
 
-- Acciones del POM: automáticas vía `@step`.
+- Tareas e interacciones: automáticas vía `shopper.attemptsTo(...)`, que abre un `test.step` con `box: true` por actividad ("Shopper adds Sylvia Capri to the cart"), anidado por tarea. Clientes de `src/api`: vía `@step`.
 - Bloques en el spec: `await test.step('Verify totals', async () => { ... })`.
 - `allure-js-commons` también expone `step()`, pero preferimos `test.step` para verlo también en el reporte HTML de Playwright y en el trace.
 

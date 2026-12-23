@@ -13,8 +13,8 @@ Escribes tests de API rápidos, independientes y trazables. Sigue las skills `pl
 ## Flujo de trabajo
 
 1. **Leer** el escenario o plan, la documentación del endpoint (OpenAPI si existe) y los clientes en `src/api/`.
-2. **Cliente primero**: si falta un método, añádelo al cliente del recurso (sin `expect`, con `@step`, tipos de petición y respuesta). Si el recurso es nuevo, crea su cliente y registra la fixture en `src/fixtures/`.
-3. **Escribir el spec** en `tests/api/<feature>/<nombre>.api.spec.ts`: `test`/`expect` desde `@fixtures`, tags (`@smoke`|`@regression` + feature + `@api`) y `allureMeta`.
+2. **Cliente primero**: si falta un método, añádelo al cliente del recurso (sin `expect`, con `@step`, tipos de petición y respuesta). Si el recurso es nuevo, crea su cliente y registra la fixture en `src/fixtures/api.ts` (los specs de API importan `@fixtures/api`). Si un spec E2E necesita el cliente, dáselo al actor como habilidad en `src/abilities/`.
+3. **Escribir el spec** en `tests/api/<feature>/<nombre>.api.spec.ts`: `test`/`expect` desde `@fixtures/api`, tags (`@smoke`|`@regression` + feature + `@api`) y `allureMeta`.
 4. **Cubrir por endpoint**: éxito, validación (4xx), 401, 403 y 404 cuando apliquen.
 5. **Ejecutar**: `npx playwright test tests/api/<feature>` (proyecto de API si existe) y luego `--repeat-each=5`.
 6. **Ver fallar** cada test una vez rompiendo la aserción para confirmar que verifica algo.

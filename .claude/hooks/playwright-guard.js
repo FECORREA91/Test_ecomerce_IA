@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PostToolUse hook (Edit|Write|MultiEdit|generator_write_test): flags Playwright/POM anti-patterns in
+ * PostToolUse hook (Edit|Write|MultiEdit|generator_write_test): flags Playwright/Screenplay anti-patterns in
  * the edited file and feeds them back to Claude (exit 2 + stderr) so it fixes
  * them immediately.
  *
@@ -31,24 +31,39 @@ const RULES = [
     msg: 'XPath locator: use getByRole / getByLabel / getByTestId',
   },
   {
-    scope: 'pom',
+    scope: 'screenplay',
     re: /\bexpect\s*[.(]/,
-    msg: 'expect() in a page/component object: assertions belong in specs',
+    msg: 'expect() in a task/interaction/question/target: assertions belong in specs',
   },
   {
-    scope: 'pom',
+    scope: 'screenplay',
     re: /\bprocess\.env\b/,
-    msg: 'process.env in a page object: read config from src/config/env.ts',
+    msg: 'process.env in the Screenplay layer: read config from src/config/env.ts',
+  },
+  {
+    scope: 'legacy',
+    re: /\S/,
+    msg: 'src/pages and src/components are gone: locators go in src/ui (Target), actions in src/tasks or src/interactions, reads in src/questions',
   },
   {
     scope: 'spec',
-    re: /\bpage\.locator\s*\(|\bpage\.getBy\w+\s*\(/,
-    msg: 'Selector in a spec: move it to a page object',
+    re: /\bpage\.locator\s*\(|\bpage\.getBy\w+\s*\(|\.locate\s*\(/,
+    msg: 'Selector in a spec: define a Target in src/ui and use actor.sees(Target) or a Question',
   },
   {
     scope: 'spec',
-    re: /\bnew\s+\w+(Page|Component)\s*\(/,
-    msg: 'Page object instantiated in a spec: use the fixture from @fixtures',
+    re: /\bpage\.\w+\s*\(/,
+    msg: 'page used in a spec: the actor acts through tasks/interactions (ability BrowseTheWeb)',
+  },
+  {
+    scope: 'spec',
+    re: /\bnew\s+(Actor|\w+(Page|Component))\s*\(/,
+    msg: 'Actor or page object created in a spec: use the actor fixture (shopper) from @fixtures',
+  },
+  {
+    scope: 'spec',
+    re: /\.(abilityTo|performAs|answeredBy)\s*\(/,
+    msg: 'Screenplay internals in a spec: use actor.attemptsTo(...), actor.asks(...) and actor.sees(...)',
   },
   {
     scope: 'spec',
@@ -60,7 +75,8 @@ const RULES = [
 function scopeOf(relPath) {
   const p = relPath.split(path.sep).join('/');
   if (!p.endsWith('.ts')) return null;
-  if (/^src\/(pages|components)\//.test(p)) return 'pom';
+  if (/^src\/(pages|components)\//.test(p)) return 'legacy';
+  if (/^src\/(screenplay|abilities|interactions|questions|tasks|ui)\//.test(p)) return 'screenplay';
   if (/^tests\/.*\.(spec|setup)\.ts$/.test(p)) return 'spec';
   if (/^(src|tests)\//.test(p)) return 'other';
   return null;
@@ -70,9 +86,10 @@ function findViolations(content, scope) {
   const found = [];
   const lines = content.split(/\r?\n/);
   lines.forEach((line, i) => {
-    if (/^\s*(\/\/|\*)/.test(line)) return; // skip comments
+    if (/^\s*(\/\/|\/?\*)/.test(line)) return; // skip comments (//, /** and * lines)
     for (const rule of RULES) {
       if (rule.scope !== 'all' && rule.scope !== scope) continue;
+      if (rule.scope === 'legacy' && found.length > 0) continue; // one message per file is enough
       if (rule.re.test(line)) found.push(`  line ${i + 1}: ${rule.msg}`);
     }
   });
@@ -106,8 +123,8 @@ function main(raw) {
   if (violations.length === 0) return 0;
 
   process.stderr.write(
-    `[playwright-guard] ${rel} breaks the repo's Playwright/POM rules:\n${violations.join('\n')}\n` +
-      'Fix these before continuing (see .claude/rules/playwright-pom.md).\n',
+    `[playwright-guard] ${rel} breaks the repo's Playwright/Screenplay rules:\n${violations.join('\n')}\n` +
+      'Fix these before continuing (see .claude/rules/playwright-screenplay.md).\n',
   );
   return 2;
 }

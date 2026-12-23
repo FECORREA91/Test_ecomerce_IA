@@ -2,7 +2,7 @@
   "name": "qa-playwright-template",
   "version": "1.0.0",
   "private": true,
-  "description": "QA automation template: Playwright + TypeScript + Page Object Model + Allure, with a Claude Code setup",
+  "description": "QA automation template: Playwright + TypeScript + Screenplay pattern + Allure, with a Claude Code setup",
   "scripts": {
     "test": "playwright test",
     "test:smoke": "playwright test --grep @smoke",

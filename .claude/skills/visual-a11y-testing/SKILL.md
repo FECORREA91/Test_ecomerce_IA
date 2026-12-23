@@ -1,6 +1,6 @@
 ---
 name: visual-a11y-testing
-description: Pruebas visuales (toHaveScreenshot) y de accesibilidad automatizada (@axe-core/playwright) sobre el POM de este repo - snapshots estables, máscaras, umbrales, actualización de baselines y auditoría WCAG 2.2 AA con exclusiones justificadas. Usar al añadir regresión visual o chequeos de accesibilidad a una pantalla clave.
+description: Pruebas visuales (toHaveScreenshot) y de accesibilidad automatizada (@axe-core/playwright) sobre la capa Screenplay de este repo - snapshots estables, máscaras, umbrales, actualización de baselines y auditoría WCAG 2.2 AA con exclusiones justificadas. Usar al añadir regresión visual o chequeos de accesibilidad a una pantalla clave.
 ---
 
 # Visual & A11y Testing
@@ -26,27 +26,22 @@ Los proyectos de `playwright.config.ts` apuntan a `./tests/e2e`: al crear estas 
 ### Visual: snapshots estables
 
 ```typescript
-test(
-  'login page matches the baseline',
-  { tag: ['@regression', '@visual', '@auth'] },
-  async ({ loginPage, page }) => {
-    await allureMeta({ story: 'Visual', severity: Severity.NORMAL });
-    await loginPage.goto();
-    await expect(loginPage.usernameInput).toBeVisible(); // estado "listo" antes de capturar
+test('home hero matches the baseline', { tag: ['@regression', '@visual', '@home'] }, async ({ shopper }) => {
+  await allureMeta({ story: 'Visual', severity: Severity.NORMAL });
+  await shopper.attemptsTo(Navigate.toHome());
+  await expect(shopper.sees(HomeUI.heroHeading)).toBeVisible(); // estado "listo" antes de capturar
 
-    await expect(page).toHaveScreenshot('login.png', {
-      fullPage: true,
-      mask: [], // locators de contenido variable: fechas, avatares, anuncios
-      animations: 'disabled',
-      maxDiffPixelRatio: 0.01,
-    });
-  },
-);
+  await expect(shopper.sees(HomeUI.hero)).toHaveScreenshot('home-hero.png', {
+    mask: [], // shopper.sees(Target) de contenido variable: fechas, avatares, anuncios
+    animations: 'disabled',
+    maxDiffPixelRatio: 0.01,
+  });
+});
 ```
 
 - Las baselines dependen del navegador y del SO: se generan **en CI (Linux)** o en el contenedor `mcr.microsoft.com/playwright`, nunca en Windows/macOS local, o fallarán en CI.
 - Actualizar: `npx playwright test tests/visual --update-snapshots` y revisar el diff de imágenes en el PR.
-- Prefiere capturar un componente (`locator` + `toHaveScreenshot`) a la página entera: menos ruido.
+- Prefiere capturar un componente (`shopper.sees(Target)` + `toHaveScreenshot`) a la página entera: menos ruido. Si falta el contenedor, añádelo como Target al UI map.
 - Configuración común en `playwright.config.ts`: `expect: { toHaveScreenshot: { animations: 'disabled', caret: 'hide' } }`.
 
 ### Accesibilidad con axe
@@ -71,23 +66,23 @@ export async function scanA11y(page: Page, options: { exclude?: readonly string[
 
 ```typescript
 test(
-  'inventory page has no WCAG AA violations',
-  { tag: ['@regression', '@a11y', '@inventory'] },
-  async ({ inventoryPage, page }) => {
+  'category page has no serious or critical WCAG AA violations',
+  { tag: ['@regression', '@a11y', '@catalog'] },
+  async ({ shopper }) => {
     await allureMeta({ story: 'Accessibility', severity: Severity.CRITICAL });
-    await inventoryPage.goto();
-    await expect(inventoryPage.items.first()).toBeVisible();
+    await shopper.attemptsTo(Navigate.toCategory('women'));
+    await expect(shopper.sees(CategoryUI.heading)).toBeVisible();
 
-    const results = await scanA11y(page);
+    // La pregunta ejecuta scanA11y sobre la página del actor y adjunta el resumen a Allure.
+    const violations = await shopper.asks(AccessibilityViolations.seriousAndCritical('axe-category'));
 
-    await attachJson('axe-violations', results.violations);
-    expect(results.violations).toEqual([]);
+    expect(violations).toEqual({});
   },
 );
 ```
 
 - Una violación conocida se excluye **con issue**: `exclude` o `disableRules(['color-contrast'])` + comentario con el ID y `allureMeta({ issue })`. Nunca desactivar reglas en bloque.
-- axe detecta solo una parte de los problemas: teclado y foco se prueban aparte (`page.keyboard.press('Tab')` + `toBeFocused()`); lectores de pantalla, manual.
+- axe detecta solo una parte de los problemas: teclado y foco se prueban aparte (`Tab.untilTheFocusReaches(target, max)` / `Press.key('Tab')` + `FocusedElement.isWithin(target)` o `toBeFocused()`); lectores de pantalla, manual.
 
 ## Examples
 

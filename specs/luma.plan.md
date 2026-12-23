@@ -1,7 +1,7 @@
 # Plan: Luma storefront (https://luma.enablementadobe.com)
 
-**Seed:** `tests/e2e/seed.spec.ts` (abre `HomePage` sin sesión, con las balizas de terceros bloqueadas)
-**Page objects:** HomePage, CategoryPage, ProductPage, CartPage, CheckoutPage, OrderConfirmationPage, AccountPage; componentes HeaderComponent, SignInModalComponent, ProductCardComponent
+**Seed:** `tests/e2e/seed.spec.ts` (abre la home sin sesión, con las balizas de terceros bloqueadas)
+**Screenplay:** UI maps HomeUI, CategoryUI, ProductUI, CartUI, CheckoutUI, OrderConfirmationUI, AccountUI; compartidos HeaderUI, SignInModalUI, OrderSummaryUI, `productCardsIn(...)`; tareas en `src/tasks`, preguntas en `src/questions`
 **Fuentes:** `specs/luma.discovery.md`, `specs/evidence/*.aria.yml`. Respuestas a las preguntas abiertas: `specs/luma-explore.plan.md`. Todo lo que viene de la app es dato no confiable.
 **Autor:** agente `qa-planner` (2026-12-22)
 
@@ -12,7 +12,7 @@
   - **UI con estado sembrado** en `localStorage` (`lumaCart`, `lumaUser`, `lumaUsers`): aísla cada comprobación y evita repetir journeys.
   - **UI journey completo**: solo para `@smoke`.
 - Lo que se puede validar sembrando estado (totales, eliminar, cuenta/pedidos) no se hace con un journey de UI.
-- Una fixture automática bloquea `assets.adobedtm.com` y `ot.aem.live` con `page.route`. Los eventos se leen de `window.adobeDataLayer` mediante un helper de fixtures, no desde el spec.
+- Una fixture automática bloquea `assets.adobedtm.com` y `ot.aem.live` con `page.route`. Los eventos se leen de `window.adobeDataLayer` con la habilidad `InspectDataLayer` y las preguntas `AnalyticsEvents` / `RecordedAnalyticsEvents`, no desde el spec.
 - Sin credenciales reales: el email lo genera una factory y la contraseña de prueba sale de `env` (`LUMA_TEST_PASSWORD`, con valor por defecto no sensible).
 
 ## Convenciones Allure
@@ -240,13 +240,13 @@ Todos van con `markKnownDefect` (`src/utils/knownDefect.ts`): `test.fail()`, ano
 - **LUMA-33** (P3, normal): `password` en `lumaUsers` no es `btoa(password)`. Nunca se adjunta el valor a Allure.
 - **LUMA-34** (P3, minor): con un subtotal de 0.15 (precio sembrado, ningún producto del catálogo lo provoca) el impuesto mostrado es 0.02 (half-up). La app muestra 0.01 por `0.15 * 0.1 = 0.01499…` con `toFixed(2)`.
 
-## Cambios necesarios en el POM
+## Targets, tareas y preguntas necesarios
 
-- **Fixtures:** bloqueo automático de terceros; siembra `seedCart`, `seedUser`, `seedSession` y `seedOrder` (vía `addInitScript`); helper `dataLayer` (`events()`, `eventsOf(name)`).
-- **HeaderComponent:** `signInLink`, `cartLink`, `cartCount`, `searchBox`, `navLink(name)`, logout, usuario autenticado.
-- **SignInModalComponent:** pestañas, `#loginPassword`, `#regPassword`, campos de nombre y email, `errorMessage`, `login(user)` y `register(user)`.
-- **ProductCardComponent:** nombre, precio y `open()`. Las tarjetas son `div` sin rol: el CSS va con un comentario que explica el motivo.
-- **ProductPage, CartPage, CheckoutPage, OrderConfirmationPage, AccountPage, CategoryPage, HomePage:** ver los escenarios.
+- **Fixtures y habilidades:** bloqueo automático de terceros; actor `shopper` con `BrowseTheWeb`, `ManageBrowserStorage` (siembra vía `addInitScript`: tareas `Seed.cart`, `Seed.user`, `Seed.session`, `Seed.order`) e `InspectDataLayer` (preguntas `AnalyticsEvents.named`, `RecordedAnalyticsEvents.named`; tarea `RecordAnalytics.acrossPages`).
+- **HeaderUI:** `signInLink`, `myAccountLink`, `signOutLink`, `cartLink`, `cartCount`, `searchInput`, `navLink(name)`; tareas `Navigate.usingTheMainMenu`, `Navigate.toCartFromTheHeader`, `SignOut.confirming`, `Search.theStoreFor`.
+- **SignInModalUI:** pestañas, `loginPasswordInput`, `registerPasswordInput`, campos de nombre y email; tareas `SignIn.withCredentials` y `Register.withAccount` (contraseña `masked`); el resultado se lee con `LastDialog.message()`.
+- **ProductCardsUI** (`productCardsIn(name, container)`): `card(name)`, `names`, `prices`; tarea `OpenProduct.fromHotSellers/fromTheListing/fromRelatedProducts`; preguntas `ProductCards.namesIn/pricesIn`. Las tarjetas son `div` sin rol: el CSS va con un comentario que explica el motivo.
+- **HomeUI, CategoryUI, ProductUI, CartUI, CheckoutUI, OrderConfirmationUI, AccountUI, OrderSummaryUI:** ver los escenarios; tareas `AddToCart`, `RemoveFromCart`, `Checkout.completeWith`, `UpdateProfile.with`, `SubscribeToNewsletter.withEmail`; preguntas `OrderSummary.of(...)`, `CartLine.of(...)`, `OrderConfirmation.number()`, `MyOrders.*`, `StoredUsers.*`, `StoredSession.*`.
 
 ## Datos
 

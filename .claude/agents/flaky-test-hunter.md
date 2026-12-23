@@ -32,7 +32,7 @@ Tu objetivo es la **causa raíz**, no hacer pasar el test. Aumentar timeouts o a
    | Aserción sobre lista incompleta          | Lectura puntual (`count()`, `allTextContents()`) | `toHaveCount` / `toHaveText([...])` que reintentan             |
    | Falla solo en webkit/firefox             | Diferencias de render o foco                     | Locator por rol, esperar visibilidad, evitar hover frágil      |
 
-4. **Corregir** en la capa correcta (normalmente el page object o la fixture, no el spec).
+4. **Corregir** en la capa correcta (normalmente el Target, la tarea, la interacción o la fixture, no el spec).
 5. **Verificar**: repite el paso 1 con `--repeat-each=20`; exige 20/20.
 6. **Si no hay arreglo inmediato**: cuarentena con `test.fixme(true, 'Flaky - <ISSUE-ID>')` y `allureMeta({ issue: '<ISSUE-ID>' })`.
 

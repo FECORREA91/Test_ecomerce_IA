@@ -19,7 +19,7 @@ Los agentes viven en `.claude/agents/` y se invocan con la herramienta Agent por
 | 1. Plan desde historia, ticket o código                | qa-planner                                                    | `/qa-plan` (o `/jira` → `/qa-plan`) |
 | 1b. Plan explorando la app en vivo (sin documentación) | playwright-test-planner                                       | `/qa-explore`                       |
 | 2. Escenario validable sin UI                          | api-test-writer                                               | `/qa-api`                           |
-| 3. Pantalla o componente nuevo                         | pom-architect                                                 | `/qa-page`                          |
+| 3. Pantalla nueva: UI map, tareas y preguntas          | screenplay-architect                                          | `/qa-page`                          |
 | 4. Datos propios o colisiones en paralelo              | test-data-engineer                                            | `/qa-data`                          |
 | 5. Escribir specs                                      | qa-test-writer (borrador opcional: playwright-test-generator) | `/qa-test`                          |
 | 6. Revisar antes del PR                                | qa-code-reviewer                                              | `/qa-review`                        |
@@ -36,24 +36,24 @@ Los agentes viven en `.claude/agents/` y se invocan con la herramienta Agent por
 
 **P3: mantenimiento del framework.**
 
-| Tarea                                                                                      | Agente              | Comando           |
-| ------------------------------------------------------------------------------------------ | ------------------- | ----------------- |
-| Código de infraestructura TS (`src/config`, `src/fixtures`, `src/utils`, `src/api`, hooks) | typescript-reviewer | —                 |
-| Page objects, helpers o dependencias sin uso                                               | refactor-cleaner    | `/refactor-clean` |
+| Tarea                                                                                                                         | Agente              | Comando           |
+| ----------------------------------------------------------------------------------------------------------------------------- | ------------------- | ----------------- |
+| Código de infraestructura TS (`src/config`, `src/fixtures`, `src/utils`, `src/api`, `src/screenplay`, `src/abilities`, hooks) | typescript-reviewer | —                 |
+| Targets, tareas, preguntas, helpers o dependencias sin uso                                                                    | refactor-cleaner    | `/refactor-clean` |
 
 ## Desempates
 
 - **Roto vs intermitente**: falla siempre → `playwright-test-healer`; pasa y falla sin cambios → `flaky-test-hunter`.
 - **Plan**: hay historia o ticket → `qa-planner`; solo hay una URL → `playwright-test-planner`.
 - **API antes que UI**: si `qa-planner` marca un escenario como "API", va a `api-test-writer`, no a `qa-test-writer`.
-- **Revisión**: specs, page objects y fixtures de página → `qa-code-reviewer`; el resto del código TS → `typescript-reviewer`; secretos y artefactos → `security-reviewer`.
+- **Revisión**: specs, Targets (`src/ui`), interacciones, tareas, preguntas y la fixture `shopper` → `qa-code-reviewer`; el resto del código TS → `typescript-reviewer`; secretos y artefactos → `security-reviewer`.
 - **Borradores**: `playwright-test-generator` nunca escribe en `tests/`; su salida va a `specs/drafts/` y la promueve `qa-test-writer`.
-- **Healer**: corrige en el page object y nunca afloja aserciones; si la app está mal, reporta.
+- **Healer**: corrige en el Target (`src/ui`) o la tarea afectada y nunca afloja aserciones; si la app está mal, reporta.
 
 ## Uso inmediato (sin que el usuario lo pida)
 
 1. Feature nueva a automatizar → **qa-planner**
-2. Spec o page object recién escrito → **qa-code-reviewer**
+2. Spec, Target, tarea o pregunta recién escritos → **qa-code-reviewer**
 3. Tras ejecutar la suite → **allure-report-analyst**
 4. Cambio en `.github/workflows/` → **ci-pipeline-engineer**
 5. Cambio en `src/config/env.ts`, adjuntos de Allure o `.gitignore` → **security-reviewer**

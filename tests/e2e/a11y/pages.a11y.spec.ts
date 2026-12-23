@@ -1,13 +1,11 @@
 import { test, expect } from '@fixtures';
-import type { CartPage } from '@pages/CartPage';
-import type { CategoryPage } from '@pages/CategoryPage';
-import type { CheckoutPage } from '@pages/CheckoutPage';
-import type { HomePage } from '@pages/HomePage';
-import type { ProductPage } from '@pages/ProductPage';
-import type { Seed } from '@fixtures';
 import { products } from '@data/products';
+import { AccessibilityViolations } from '@questions';
+import type { Actor } from '@screenplay';
+import { Navigate, Seed } from '@tasks';
+import { CartUI, CategoryUI, CheckoutUI, HomeUI, ProductUI } from '@ui';
 import { allureMeta, Severity } from '@utils/allure';
-import { diffBaseline, scanA11y, seriousOnly, toBaseline } from '@utils/a11y';
+import { diffBaseline } from '@utils/a11y';
 import type { ViolationBaseline } from '@utils/a11y';
 
 /*
@@ -22,19 +20,10 @@ import type { ViolationBaseline } from '@utils/a11y';
  * and webkit axe is 3-6x slower (35-58 s on firefox) and exceeds the 30 s test timeout.
  */
 
-interface Fixtures {
-  homePage: HomePage;
-  categoryPage: CategoryPage;
-  productPage: ProductPage;
-  cartPage: CartPage;
-  checkoutPage: CheckoutPage;
-  seed: Seed;
-}
-
 interface AuditedPage {
   readonly name: string;
   /** Opens the page and waits for its "ready" locator. */
-  readonly open: (f: Fixtures) => Promise<void>;
+  readonly open: (shopper: Actor) => Promise<void>;
   /**
    * Exact baseline of serious/critical axe violations: `{ ruleId: uniqueNodeCount }`.
    * The test fails on a new rule, more nodes, fewer nodes or a rule that disappeared:
@@ -47,46 +36,50 @@ interface AuditedPage {
 const auditedPages: readonly AuditedPage[] = [
   {
     name: 'home',
-    open: async ({ homePage }) => {
-      await homePage.goto();
-      await expect(homePage.heroHeading).toBeVisible();
-      await expect(homePage.hotSellersHeading).toBeVisible();
+    open: async (shopper) => {
+      await shopper.attemptsTo(Navigate.toHome());
+      await expect(shopper.sees(HomeUI.heroHeading)).toBeVisible();
+      await expect(shopper.sees(HomeUI.hotSellersHeading)).toBeVisible();
     },
     baseline: { 'color-contrast': 9, 'link-name': 4 },
   },
   {
     name: 'women category',
-    open: async ({ categoryPage }) => {
-      await categoryPage.goto();
-      await expect(categoryPage.heading).toBeVisible();
-      await expect(categoryPage.products.cards.first()).toBeVisible();
+    open: async (shopper) => {
+      await shopper.attemptsTo(Navigate.toCategory('women'));
+      await expect(shopper.sees(CategoryUI.heading)).toBeVisible();
+      await expect(shopper.sees(CategoryUI.products.cards).first()).toBeVisible();
     },
     baseline: { 'color-contrast': 39, 'link-in-text-block': 1, 'link-name': 4, 'select-name': 1 },
   },
   {
     name: 'product page',
-    open: async ({ productPage }) => {
-      await productPage.gotoProduct(products.sylviaCapri.sku);
-      await expect(productPage.name).toHaveText(products.sylviaCapri.name);
+    open: async (shopper) => {
+      await shopper.attemptsTo(Navigate.toProduct(products.sylviaCapri.sku));
+      await expect(shopper.sees(ProductUI.name)).toHaveText(products.sylviaCapri.name);
     },
     baseline: { 'color-contrast': 6, label: 1, 'link-in-text-block': 2, 'link-name': 4 },
   },
   {
     name: 'cart',
-    open: async ({ cartPage, seed }) => {
-      await seed.cart([{ product: products.sylviaCapri, quantity: 1, size: 'M' }]);
-      await cartPage.goto();
-      await expect(cartPage.lines).toHaveCount(1);
+    open: async (shopper) => {
+      await shopper.attemptsTo(
+        Seed.cart([{ product: products.sylviaCapri, quantity: 1, size: 'M' }]),
+        Navigate.toCart(),
+      );
+      await expect(shopper.sees(CartUI.lines)).toHaveCount(1);
     },
     baseline: { 'button-name': 1, 'color-contrast': 1, label: 1, 'link-in-text-block': 1, 'link-name': 4 },
   },
   {
     name: 'checkout',
-    open: async ({ checkoutPage, seed }) => {
-      await seed.cart([{ product: products.sylviaCapri, quantity: 1, size: 'M' }]);
-      await checkoutPage.goto();
-      await expect(checkoutPage.heading).toBeVisible();
-      await expect(checkoutPage.firstNameInput).toBeVisible();
+    open: async (shopper) => {
+      await shopper.attemptsTo(
+        Seed.cart([{ product: products.sylviaCapri, quantity: 1, size: 'M' }]),
+        Navigate.toCheckout(),
+      );
+      await expect(shopper.sees(CheckoutUI.heading)).toBeVisible();
+      await expect(shopper.sees(CheckoutUI.firstNameInput)).toBeVisible();
     },
     baseline: { 'color-contrast': 5, label: 7, 'link-in-text-block': 2, 'link-name': 4, 'select-name': 1 },
   },
@@ -108,8 +101,7 @@ test.describe(
       test(
         `${audited.name} serious/critical violations match the baseline`,
         { tag: ['@known-defect'] },
-        async ({ homePage, categoryPage, productPage, cartPage, checkoutPage, seed, page }) => {
-          const fixtures = { homePage, categoryPage, productPage, cartPage, checkoutPage, seed };
+        async ({ shopper }) => {
           await allureMeta({ story: `WCAG regressions: ${audited.name}`, severity: Severity.CRITICAL });
           for (const ruleId of Object.keys(audited.baseline)) {
             test.info().annotations.push({
@@ -117,9 +109,11 @@ test.describe(
               description: `PENDIENTE: a11y ${ruleId} en ${audited.name}`,
             });
           }
-          await audited.open(fixtures);
+          await audited.open(shopper);
 
-          const actual = toBaseline(seriousOnly(await scanA11y(page, { name: `axe-${audited.name}` })));
+          const actual = await shopper.asks(
+            AccessibilityViolations.seriousAndCritical(`axe-${audited.name}`),
+          );
 
           const changes = diffBaseline(audited.baseline, actual);
           expect(

@@ -60,14 +60,14 @@ For each finding:
 
 ## En este repo: tests que pasan sin verificar
 
-Prioridad sobre las categorías genéricas anteriores. Revisa `tests/**` y `src/fixtures/**`:
+Prioridad sobre las categorías genéricas anteriores. Revisa `tests/**`, `src/fixtures/**`, `src/questions/**` y `src/abilities/**`:
 
 - **Aserción vacua**: comparar una lista consigo misma transformada (`expect(xs).toEqual([...xs].sort())`) sin comprobar antes que `xs` no está vacía o tiene el tamaño esperado. Arreglo: `await expect(locator).toHaveCount(n)` antes, o comparar contra el valor esperado de `src/data/`.
 - **Aserción condicional**: `if (await el.isVisible()) { expect(...) }`, `test.skip` dentro del cuerpo según el estado de la página.
 - **Aserción no web-first**: `expect(await el.textContent()).toBe(...)`, `expect(await el.isVisible()).toBe(true)`; no reintentan y pasan o fallan por timing.
 - **Aserciones que no se esperan**: `expect(locator).toBeVisible()` sin `await`; `expect.soft` sin revisar `test.info().errors`.
-- **Errores tragados**: `try/catch` en specs o fixtures, `.catch(() => {})` en acciones, `{ force: true }` o `timeout: 0` para ocultar un problema.
-- **Test sin aserción**: el cuerpo solo ejecuta acciones del POM.
+- **Errores tragados**: `try/catch` en specs, fixtures o habilidades, `.catch(() => {})` en interacciones o preguntas, `{ force: true }` o `timeout: 0` para ocultar un problema.
+- **Test sin aserción**: el cuerpo solo ejecuta `shopper.attemptsTo(...)`, o pregunta con `shopper.asks(...)` sin afirmar sobre la respuesta.
 - **Fixture que no falla**: setup o teardown por API que ignora el status de la respuesta (sin `expect(res).toBeOK()`), de modo que el test corre con datos que no existen.
 
 Para cada hallazgo propón cómo confirmarlo: rompe la aserción a propósito y comprueba que el test falla.

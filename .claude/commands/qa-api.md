@@ -9,8 +9,8 @@ Usa el agente `api-test-writer` con las skills `playwright-api-testing` y `test-
 
 $ARGUMENTS
 
-1. Añade o completa el cliente del recurso en `src/api/clients/` (sin `expect`, con `@step`) y registra su fixture.
-2. Escribe `tests/api/<feature>/<nombre>.api.spec.ts` con `test`/`expect` desde `@fixtures`, tags (`@smoke`|`@regression` + feature + `@api`) y `allureMeta`.
+1. Añade o completa el cliente del recurso en `src/api/clients/` (sin `expect`, con `@step`: los clientes API son el único sitio donde se usa) y registra su fixture en `src/fixtures/api.ts`.
+2. Escribe `tests/api/<feature>/<nombre>.api.spec.ts` con `test`/`expect` desde `@fixtures/api`, tags (`@smoke`|`@regression` + feature + `@api`) y `allureMeta`.
 3. Cubre éxito, validación (4xx), 401, 403 y 404 cuando apliquen.
 4. Ejecuta los specs y luego `--repeat-each=5`.
 5. Ejecuta `npm run verify`.

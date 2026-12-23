@@ -4,9 +4,13 @@ import { buildPaymentInfo, buildShippingInfo } from '@data/factories/user.factor
 import { expectedTotals, SHIPPING } from '@data/pricing';
 import type { ShippingMethod } from '@data/pricing';
 import { products } from '@data/products';
+import { AnalyticsEvents, MyOrders, OrderConfirmation, OrderSummary } from '@questions';
+import { Checkout, ChooseShipping, Navigate, OpenAccountSection, ProceedToCheckout, Seed } from '@tasks';
+import { AccountUI, CheckoutUI, HeaderUI, OrderConfirmationUI } from '@ui';
 import { allureMeta, Severity } from '@utils/allure';
 
 const product = products.sylviaCapri;
+const ORDER_NUMBER = /^ORD\d+$/;
 
 test.describe('Checkout', { tag: ['@checkout'] }, () => {
   test.beforeEach(async () => {
@@ -16,25 +20,24 @@ test.describe('Checkout', { tag: ['@checkout'] }, () => {
   test(
     'LUMA-03 guest completes checkout and reaches the order confirmation',
     { tag: ['@smoke'] },
-    async ({ seed, cartPage, checkoutPage, orderConfirmationPage }) => {
+    async ({ shopper }) => {
       await allureMeta({ story: 'Place order', severity: Severity.BLOCKER, tms: 'LUMA-03' });
       const expected = expectedTotals([{ product }]);
-      await seed.cart([{ product }]);
+      const orderSummary = OrderSummary.of('order');
+      await shopper.attemptsTo(Seed.cart([{ product }]), Navigate.toCart(), ProceedToCheckout());
+      await expect(shopper.sees(CheckoutUI.heading)).toBeVisible();
 
-      await cartPage.goto();
-      await cartPage.proceedToCheckout();
-      await expect(checkoutPage.heading).toBeVisible();
-      await checkoutPage.completeCheckout(buildShippingInfo(), buildPaymentInfo());
+      await shopper.attemptsTo(Checkout.completeWith(buildShippingInfo(), buildPaymentInfo()));
 
-      await expect(orderConfirmationPage.heading).toBeVisible();
-      await expect(orderConfirmationPage.message).toBeVisible();
-      await expect.poll(() => orderConfirmationPage.orderNumber()).toMatch(/^ORD\d+$/);
-      await expect(orderConfirmationPage.items).toContainText(product.name);
-      await expect.poll(() => orderConfirmationPage.summary.subtotal()).toBe(expected.subtotal);
-      await expect.poll(() => orderConfirmationPage.summary.tax()).toBe(expected.tax);
-      await expect.poll(() => orderConfirmationPage.summary.shipping()).toBe(expected.shipping);
-      await expect.poll(() => orderConfirmationPage.summary.total()).toBe(expected.total);
-      await expect(orderConfirmationPage.header.cartCount).toHaveText('0');
+      await expect(shopper.sees(OrderConfirmationUI.heading)).toBeVisible();
+      await expect(shopper.sees(OrderConfirmationUI.message)).toBeVisible();
+      await expect.poll(() => shopper.asks(OrderConfirmation.number())).toMatch(ORDER_NUMBER);
+      await expect(shopper.sees(OrderConfirmationUI.items)).toContainText(product.name);
+      await expect.poll(() => shopper.asks(orderSummary.subtotal())).toBe(expected.subtotal);
+      await expect.poll(() => shopper.asks(orderSummary.tax())).toBe(expected.tax);
+      await expect.poll(() => shopper.asks(orderSummary.shipping())).toBe(expected.shipping);
+      await expect.poll(() => shopper.asks(orderSummary.total())).toBe(expected.total);
+      await expect(shopper.sees(HeaderUI.cartCount)).toHaveText('0');
     },
   );
 
@@ -42,17 +45,17 @@ test.describe('Checkout', { tag: ['@checkout'] }, () => {
     test(
       `LUMA-15 ${method} shipping recalculates the checkout total`,
       { tag: ['@regression'] },
-      async ({ seed, checkoutPage }) => {
+      async ({ shopper }) => {
         await allureMeta({ story: 'Shipping methods', severity: Severity.CRITICAL, tms: 'LUMA-15' });
         const expected = expectedTotals([{ product }], method);
-        await seed.cart([{ product }]);
-        await checkoutPage.goto();
+        const checkoutSummary = OrderSummary.of('checkout');
+        await shopper.attemptsTo(Seed.cart([{ product }]), Navigate.toCheckout());
 
-        await checkoutPage.chooseShippingMethod(method);
+        await shopper.attemptsTo(ChooseShipping.method(method));
 
-        await expect.poll(() => checkoutPage.summary.shipping()).toBe(SHIPPING[method]);
-        await expect.poll(() => checkoutPage.summary.tax()).toBe(expected.tax);
-        await expect.poll(() => checkoutPage.summary.total()).toBe(expected.total);
+        await expect.poll(() => shopper.asks(checkoutSummary.shipping())).toBe(SHIPPING[method]);
+        await expect.poll(() => shopper.asks(checkoutSummary.tax())).toBe(expected.tax);
+        await expect.poll(() => shopper.asks(checkoutSummary.total())).toBe(expected.total);
       },
     );
   }
@@ -60,60 +63,61 @@ test.describe('Checkout', { tag: ['@checkout'] }, () => {
   test(
     'LUMA-21 seeded order is listed in My Orders with its total',
     { tag: ['@regression'] },
-    async ({ user, seed, accountPage }) => {
+    async ({ shopper, user }) => {
       await allureMeta({ story: 'Order history', severity: Severity.CRITICAL, tms: 'LUMA-21' });
       const order = buildOrder({ lines: [{ product }] });
-      await seed.order(user, order);
-      await seed.session(user);
+      await shopper.attemptsTo(Seed.order(user, order), Seed.session(user));
 
-      await accountPage.goto();
-      await accountPage.openSection('My Orders');
+      await shopper.attemptsTo(Navigate.toAccount(), OpenAccountSection.named('My Orders'));
 
-      await expect(accountPage.orderCard(order.orderId)).toBeVisible();
-      await expect.poll(() => accountPage.orderTotal(order.orderId)).toBe(order.total);
-      await expect.poll(() => accountPage.orderStatus(order.orderId)).toBe(order.status);
+      await expect(shopper.sees(AccountUI.orderCard(order.orderId))).toBeVisible();
+      await expect.poll(() => shopper.asks(MyOrders.totalOf(order.orderId))).toBe(order.total);
+      await expect.poll(() => shopper.asks(MyOrders.statusOf(order.orderId))).toBe(order.status);
     },
   );
 
   test(
     'LUMA-21 order placed through checkout appears in My Orders',
     { tag: ['@regression'] },
-    async ({ user, seed, cartPage, checkoutPage, orderConfirmationPage, accountPage }) => {
+    async ({ shopper, user }) => {
       await allureMeta({ story: 'Order history', severity: Severity.CRITICAL, tms: 'LUMA-21' });
       const expected = expectedTotals([{ product }]);
-      await seed.user(user);
-      await seed.session(user);
-      await seed.cart([{ product }]);
-      await cartPage.goto();
-      await cartPage.proceedToCheckout();
-      await checkoutPage.completeCheckout(buildShippingInfo(), buildPaymentInfo());
-      await expect(orderConfirmationPage.orderNumberValue).toHaveText(/^ORD\d+$/);
-      const orderNumber = await orderConfirmationPage.orderNumber();
+      await shopper.attemptsTo(
+        Seed.user(user),
+        Seed.session(user),
+        Seed.cart([{ product }]),
+        Navigate.toCart(),
+        ProceedToCheckout(),
+        Checkout.completeWith(buildShippingInfo(), buildPaymentInfo()),
+      );
+      await expect(shopper.sees(OrderConfirmationUI.orderNumber)).toHaveText(ORDER_NUMBER);
+      const orderNumber = await shopper.asks(OrderConfirmation.number());
 
-      await accountPage.goto();
-      await accountPage.openSection('My Orders');
+      await shopper.attemptsTo(Navigate.toAccount(), OpenAccountSection.named('My Orders'));
 
-      await expect(accountPage.orderCard(orderNumber)).toBeVisible();
-      await expect.poll(() => accountPage.orderTotal(orderNumber)).toBe(expected.total);
+      await expect(shopper.sees(AccountUI.orderCard(orderNumber))).toBeVisible();
+      await expect.poll(() => shopper.asks(MyOrders.totalOf(orderNumber))).toBe(expected.total);
     },
   );
 
   test(
     'LUMA-24 purchase event carries the order id, revenue and lines',
     { tag: ['@regression', '@analytics'] },
-    async ({ seed, cartPage, checkoutPage, orderConfirmationPage, dataLayer }) => {
+    async ({ shopper }) => {
       await allureMeta({ story: 'Purchase tracking', severity: Severity.CRITICAL, tms: 'LUMA-24' });
       const expected = expectedTotals([{ product }]);
-      await seed.cart([{ product }]);
-      await cartPage.goto();
-      await cartPage.proceedToCheckout();
-      await checkoutPage.completeCheckout(buildShippingInfo(), buildPaymentInfo());
-      await expect(orderConfirmationPage.orderNumberValue).toHaveText(/^ORD\d+$/);
-      const orderNumber = await orderConfirmationPage.orderNumber();
+      await shopper.attemptsTo(
+        Seed.cart([{ product }]),
+        Navigate.toCart(),
+        ProceedToCheckout(),
+        Checkout.completeWith(buildShippingInfo(), buildPaymentInfo()),
+      );
+      await expect(shopper.sees(OrderConfirmationUI.orderNumber)).toHaveText(ORDER_NUMBER);
+      const orderNumber = await shopper.asks(OrderConfirmation.number());
 
-      await expect.poll(async () => (await dataLayer.eventsOf('purchase')).length).toBe(1);
+      await expect.poll(async () => (await shopper.asks(AnalyticsEvents.named('purchase'))).length).toBe(1);
 
-      const [purchase] = await dataLayer.eventsOf('purchase');
+      const [purchase] = await shopper.asks(AnalyticsEvents.named('purchase'));
       expect(purchase).toMatchObject({
         ecommerce: {
           currencyCode: 'USD',

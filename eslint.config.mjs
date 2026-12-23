@@ -49,8 +49,15 @@ export default tseslint.config(
     },
   },
   {
-    // Page objects never assert: assertions belong in specs.
-    files: ['src/pages/**/*.ts', 'src/components/**/*.ts'],
+    // The Screenplay layer never asserts: actors perform and answer, specs assert.
+    files: [
+      'src/screenplay/**/*.ts',
+      'src/abilities/**/*.ts',
+      'src/interactions/**/*.ts',
+      'src/tasks/**/*.ts',
+      'src/questions/**/*.ts',
+      'src/ui/**/*.ts',
+    ],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -59,7 +66,24 @@ export default tseslint.config(
             {
               name: '@playwright/test',
               importNames: ['expect'],
-              message: 'Assertions belong in specs, not in page objects.',
+              message: 'Assertions belong in specs, not in tasks, interactions, questions or targets.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // Specs talk to the actor only: no Playwright imports, no selectors.
+    files: ['tests/e2e/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@playwright/test',
+              message: "Import test and expect from '@fixtures'.",
             },
           ],
         },

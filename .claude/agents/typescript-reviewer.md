@@ -1,6 +1,6 @@
 ---
 name: typescript-reviewer
-description: Revisor de TypeScript/JavaScript del código de infraestructura del framework (src/config, src/fixtures, src/utils, src/api, playwright.config.ts, .claude/hooks) - tipado, async y manejo de errores. Para specs y page objects usa qa-code-reviewer.
+description: Revisor de TypeScript/JavaScript del código de infraestructura del framework (src/config, src/fixtures, src/utils, src/api, el núcleo src/screenplay, src/abilities, playwright.config.ts, .claude/hooks) - tipado, async y manejo de errores. Para specs, Targets, tareas y preguntas usa qa-code-reviewer.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
@@ -111,7 +111,7 @@ npm run verify                      # typecheck + lint + listado de tests (sin n
 
 ## Reference
 
-Convenciones del repo: `.claude/rules/typescript-style.md`. Si el cambio toca specs o page objects, deriva esa parte a `qa-code-reviewer`.
+Convenciones del repo: `.claude/rules/typescript-style.md`. Si el cambio toca specs, Targets (`src/ui`), interacciones, tareas o preguntas, deriva esa parte a `qa-code-reviewer`.
 
 ---
 

@@ -3,7 +3,7 @@
 Planes en Markdown que producen `/qa-plan` (agente `qa-planner`, a partir del c√≥digo y la historia) o `/qa-explore` (agente `playwright-test-planner`, explorando la app en vivo). Son la fuente de los escenarios que automatiza `/qa-test`.
 
 - `specs/<feature>.plan.md`: plan versionado.
-- `specs/drafts/`: borradores grabados por `playwright-test-generator`. No se versionan ni se ejecutan; `qa-test-writer` los convierte en specs POM.
+- `specs/drafts/`: borradores grabados por `playwright-test-generator`. No se versionan ni se ejecutan; `qa-test-writer` los convierte en specs Screenplay.
 
 ## Formato
 
@@ -11,7 +11,7 @@ Planes en Markdown que producen `/qa-plan` (agente `qa-planner`, a partir del c√
 # Plan: <Feature>
 
 **Seed:** `tests/e2e/seed.spec.ts`
-**Page objects:** InventoryPage, CartPage (faltan: CheckoutPage)
+**Screenplay:** CartUI, `AddToCart.with`, `CartLine.of` (faltan: WishlistUI, `AddToWishlist.theProduct`)
 
 ### 1. <Grupo de escenarios>
 

@@ -58,7 +58,7 @@ For each item to remove:
 
 ### 4. Consolidate Duplicates
 
-- Find duplicate components/utilities
+- Find duplicate Targets (`src/ui`), tasks, questions, interactions or utilities
 - Choose the best implementation (most complete, best tested)
 - Update all imports, delete duplicates
 - Verify tests pass

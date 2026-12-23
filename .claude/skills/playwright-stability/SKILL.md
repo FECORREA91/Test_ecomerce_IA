@@ -29,14 +29,16 @@ description: Patrones para tests de Playwright estables y rápidos - esperas cor
 Registra la espera **antes** de la acción que dispara la petición:
 
 ```typescript
+// dentro de una interacción de src/interactions (los specs no usan page)
+const page = BrowseTheWeb.as(actor).page;
 const response = page.waitForResponse((r) => r.url().includes('/api/orders') && r.ok());
-await checkoutPage.submitOrder();
+await CheckoutUI.placeOrderButton.locateFor(actor).click();
 await response;
 ```
 
 ### Aislamiento
 
-- Cada test crea sus propios datos (API en una fixture) y no depende del orden.
+- Cada test crea sus propios datos (API en una fixture, o `Seed.*` en `localStorage` en Luma) y no depende del orden.
 - En paralelo, evita colisiones: datos únicos por test (`Date.now()`, `test.info().testId`) o un usuario por worker (`test.info().parallelIndex`).
 - Autenticación: una vez en el proyecto `setup` → `storageState`. No hagas login por UI en cada test salvo en los tests de login.
 
@@ -61,7 +63,7 @@ export const test = base.extend<{ order: Order }>({
 ### Cuarentena
 
 ```typescript
-test('checkout with coupon', async ({ checkoutPage }) => {
+test('checkout with coupon', async ({ shopper }) => {
   test.fixme(true, 'Flaky - SHOP-512');
   // ...
 });

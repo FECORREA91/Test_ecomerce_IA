@@ -1,5 +1,17 @@
 import { test, expect } from '@fixtures';
 import { products } from '@data/products';
+import { AnalyticsEvents, RecordedAnalyticsEvents } from '@questions';
+import {
+  AddToCart,
+  Navigate,
+  RecordAnalytics,
+  Register,
+  RemoveFromCart,
+  Seed,
+  SignIn,
+  SignOut,
+  SubscribeToNewsletter,
+} from '@tasks';
 import { allureMeta, Severity } from '@utils/allure';
 
 const product = products.sylviaCapri;
@@ -20,13 +32,13 @@ test.describe('Analytics', { tag: ['@analytics'] }, () => {
   test(
     'LUMA-22 the home page sends a pageView of type home',
     { tag: ['@regression'] },
-    async ({ homePage, dataLayer }) => {
+    async ({ shopper }) => {
       await allureMeta({ story: 'Page tracking', severity: Severity.NORMAL, tms: 'LUMA-22' });
 
-      await homePage.goto();
+      await shopper.attemptsTo(Navigate.toHome());
 
-      await expect.poll(async () => (await dataLayer.eventsOf('pageView')).length).toBe(1);
-      const [event] = await dataLayer.eventsOf('pageView');
+      await expect.poll(async () => (await shopper.asks(AnalyticsEvents.named('pageView'))).length).toBe(1);
+      const [event] = await shopper.asks(AnalyticsEvents.named('pageView'));
       expect(event?.pageType).toBe('home');
     },
   );
@@ -34,14 +46,16 @@ test.describe('Analytics', { tag: ['@analytics'] }, () => {
   test(
     'LUMA-22 the product page sends a productView of type product',
     { tag: ['@regression'] },
-    async ({ productPage, dataLayer }) => {
+    async ({ shopper }) => {
       await allureMeta({ story: 'Page tracking', severity: Severity.NORMAL, tms: 'LUMA-22' });
 
-      await productPage.gotoProduct(product.sku);
+      await shopper.attemptsTo(Navigate.toProduct(product.sku));
 
       // The plan expected a `pageView`; the product page sends `productView` instead (see report).
-      await expect.poll(async () => (await dataLayer.eventsOf('productView')).length).toBe(1);
-      const [event] = await dataLayer.eventsOf('productView');
+      await expect
+        .poll(async () => (await shopper.asks(AnalyticsEvents.named('productView'))).length)
+        .toBe(1);
+      const [event] = await shopper.asks(AnalyticsEvents.named('productView'));
       expect(event?.pageType).toBe('product');
     },
   );
@@ -49,16 +63,18 @@ test.describe('Analytics', { tag: ['@analytics'] }, () => {
   test(
     'LUMA-23 viewing and adding a product sends productView and addToCart with its data',
     { tag: ['@regression'] },
-    async ({ productPage, dataLayer }) => {
+    async ({ shopper }) => {
       await allureMeta({ story: 'Ecommerce events', severity: Severity.NORMAL, tms: 'LUMA-23' });
-      await productPage.gotoProduct(product.sku);
-      await expect.poll(async () => (await dataLayer.eventsOf('productView')).length).toBe(1);
+      await shopper.attemptsTo(Navigate.toProduct(product.sku));
+      await expect
+        .poll(async () => (await shopper.asks(AnalyticsEvents.named('productView'))).length)
+        .toBe(1);
 
-      await productPage.addToCartWith({ size: 'M' });
+      await shopper.attemptsTo(AddToCart.with({ size: 'M' }));
 
-      await expect.poll(async () => (await dataLayer.eventsOf('addToCart')).length).toBe(1);
-      const [view] = await dataLayer.eventsOf('productView');
-      const [add] = await dataLayer.eventsOf('addToCart');
+      await expect.poll(async () => (await shopper.asks(AnalyticsEvents.named('addToCart'))).length).toBe(1);
+      const [view] = await shopper.asks(AnalyticsEvents.named('productView'));
+      const [add] = await shopper.asks(AnalyticsEvents.named('addToCart'));
       expect(view?.ecommerce).toMatchObject({
         detail: { products: [{ id: product.sku, name: product.name, price: product.price }] },
       });
@@ -82,17 +98,23 @@ test.describe('Analytics', { tag: ['@analytics'] }, () => {
   test(
     'LUMA-23 viewing and emptying the cart sends cartView and removeFromCart',
     { tag: ['@regression'] },
-    async ({ cartPage, seed, dataLayer }) => {
+    async ({ shopper }) => {
       await allureMeta({ story: 'Ecommerce events', severity: Severity.NORMAL, tms: 'LUMA-23' });
-      await seed.cart([{ product, size: 'M' }]);
-      await dataLayer.recordAcrossPages();
-      await cartPage.goto();
-      await expect.poll(async () => (await dataLayer.recordedEventsOf('cartView')).length).toBe(1);
+      await shopper.attemptsTo(
+        Seed.cart([{ product, size: 'M' }]),
+        RecordAnalytics.acrossPages(),
+        Navigate.toCart(),
+      );
+      await expect
+        .poll(async () => (await shopper.asks(RecordedAnalyticsEvents.named('cartView'))).length)
+        .toBe(1);
 
-      await cartPage.removeItem(product.name);
+      await shopper.attemptsTo(RemoveFromCart.theProduct(product.name));
 
-      await expect.poll(async () => (await dataLayer.recordedEventsOf('removeFromCart')).length).toBe(1);
-      const [remove] = await dataLayer.recordedEventsOf('removeFromCart');
+      await expect
+        .poll(async () => (await shopper.asks(RecordedAnalyticsEvents.named('removeFromCart'))).length)
+        .toBe(1);
+      const [remove] = await shopper.asks(RecordedAnalyticsEvents.named('removeFromCart'));
       expect(remove?.ecommerce).toMatchObject({ remove: { products: [{ id: product.sku, quantity: 1 }] } });
     },
   );
@@ -101,21 +123,24 @@ test.describe('Analytics', { tag: ['@analytics'] }, () => {
     test(
       'LUMA-25 registering sends one userRegistration without the password',
       { tag: ['@regression', '@auth'] },
-      async ({ homePage, user, dataLayer }) => {
+      async ({ shopper, user }) => {
         await allureMeta({ story: 'Identity events', severity: Severity.NORMAL, tms: 'LUMA-25' });
-        await dataLayer.recordAcrossPages();
-        await homePage.goto();
+        await shopper.attemptsTo(RecordAnalytics.acrossPages(), Navigate.toHome());
 
-        await homePage.header.register(user);
+        await shopper.attemptsTo(Register.withAccount(user));
 
-        await expect.poll(async () => (await dataLayer.recordedEventsOf('userRegistration')).length).toBe(1);
+        await expect
+          .poll(async () => (await shopper.asks(RecordedAnalyticsEvents.named('userRegistration'))).length)
+          .toBe(1);
         // Registration reloads the page and then sends userLogin: wait for it before judging the leak.
-        await expect.poll(async () => (await dataLayer.recordedEventsOf('userLogin')).length).toBe(1);
-        const [event] = await dataLayer.recordedEventsOf('userRegistration');
+        await expect
+          .poll(async () => (await shopper.asks(RecordedAnalyticsEvents.named('userLogin'))).length)
+          .toBe(1);
+        const [event] = await shopper.asks(RecordedAnalyticsEvents.named('userRegistration'));
         expect(event?.user).toMatchObject({ email: user.email, newUser: true });
         const everything = [
-          ...(await dataLayer.recordedEventsOf('userRegistration')),
-          ...(await dataLayer.recordedEventsOf('userLogin')),
+          ...(await shopper.asks(RecordedAnalyticsEvents.named('userRegistration'))),
+          ...(await shopper.asks(RecordedAnalyticsEvents.named('userLogin'))),
         ];
         expect(leaksPassword(everything, user.password)).toBe(false);
       },
@@ -124,16 +149,16 @@ test.describe('Analytics', { tag: ['@analytics'] }, () => {
     test(
       'LUMA-25 signing in sends one userLogin without the password',
       { tag: ['@regression', '@auth'] },
-      async ({ homePage, seed, user, dataLayer }) => {
+      async ({ shopper, user }) => {
         await allureMeta({ story: 'Identity events', severity: Severity.NORMAL, tms: 'LUMA-25' });
-        await seed.user(user);
-        await dataLayer.recordAcrossPages();
-        await homePage.goto();
+        await shopper.attemptsTo(Seed.user(user), RecordAnalytics.acrossPages(), Navigate.toHome());
 
-        await homePage.header.signIn(user.email, user.password);
+        await shopper.attemptsTo(SignIn.withCredentials(user.email, user.password));
 
-        await expect.poll(async () => (await dataLayer.recordedEventsOf('userLogin')).length).toBe(1);
-        const [event] = await dataLayer.recordedEventsOf('userLogin');
+        await expect
+          .poll(async () => (await shopper.asks(RecordedAnalyticsEvents.named('userLogin'))).length)
+          .toBe(1);
+        const [event] = await shopper.asks(RecordedAnalyticsEvents.named('userLogin'));
         expect(event?.user).toMatchObject({ email: user.email, loggedIn: true });
         expect(leaksPassword([event], user.password)).toBe(false);
       },
@@ -142,16 +167,16 @@ test.describe('Analytics', { tag: ['@analytics'] }, () => {
     test(
       'LUMA-25 signing out sends one userLogout',
       { tag: ['@regression', '@auth'] },
-      async ({ homePage, seed, user, dataLayer }) => {
+      async ({ shopper, user }) => {
         await allureMeta({ story: 'Identity events', severity: Severity.NORMAL, tms: 'LUMA-25' });
-        await seed.session(user);
-        await dataLayer.recordAcrossPages();
-        await homePage.goto();
+        await shopper.attemptsTo(Seed.session(user), RecordAnalytics.acrossPages(), Navigate.toHome());
 
-        await homePage.header.signOut();
+        await shopper.attemptsTo(SignOut.confirming());
 
-        await expect.poll(async () => (await dataLayer.recordedEventsOf('userLogout')).length).toBe(1);
-        const [event] = await dataLayer.recordedEventsOf('userLogout');
+        await expect
+          .poll(async () => (await shopper.asks(RecordedAnalyticsEvents.named('userLogout'))).length)
+          .toBe(1);
+        const [event] = await shopper.asks(RecordedAnalyticsEvents.named('userLogout'));
         expect(event?.user).toMatchObject({ loggedIn: false });
         expect(leaksPassword([event], user.password)).toBe(false);
       },
@@ -161,14 +186,16 @@ test.describe('Analytics', { tag: ['@analytics'] }, () => {
   test(
     'LUMA-25 subscribing to the newsletter sends newsletterSignup',
     { tag: ['@regression', '@home'] },
-    async ({ homePage, user, dataLayer }) => {
+    async ({ shopper, user }) => {
       await allureMeta({ story: 'Identity events', severity: Severity.NORMAL, tms: 'LUMA-25' });
-      await homePage.goto();
+      await shopper.attemptsTo(Navigate.toHome());
 
-      await homePage.subscribeToNewsletter(user.email);
+      await shopper.attemptsTo(SubscribeToNewsletter.withEmail(user.email));
 
-      await expect.poll(async () => (await dataLayer.eventsOf('newsletterSignup')).length).toBe(1);
-      const [event] = await dataLayer.eventsOf('newsletterSignup');
+      await expect
+        .poll(async () => (await shopper.asks(AnalyticsEvents.named('newsletterSignup'))).length)
+        .toBe(1);
+      const [event] = await shopper.asks(AnalyticsEvents.named('newsletterSignup'));
       expect(event?.newsletter).toMatchObject({ email: user.email });
     },
   );

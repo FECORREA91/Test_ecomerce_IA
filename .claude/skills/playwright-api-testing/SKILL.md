@@ -24,7 +24,7 @@ src/api/
 tests/api/<feature>/*.api.spec.ts
 ```
 
-Flujo de dependencias: `spec -> fixtures -> api clients -> utils`. Los clientes no contienen `expect`, igual que los page objects. Al crear `src/api/`, añade el alias `"@api/*": ["src/api/*"]` en `tsconfig.json`.
+Flujo de dependencias: `spec -> fixtures -> api clients -> utils`. Los clientes no contienen `expect`, igual que las tareas y preguntas de Screenplay. Son el único sitio donde se usa el decorador `@step`. Si un spec E2E necesita un cliente, se le da al actor como habilidad (`src/abilities/`). Al crear `src/api/`, añade el alias `"@api/*": ["src/api/*"]` en `tsconfig.json`.
 
 ### Cliente tipado
 
@@ -83,7 +83,7 @@ Autenticación: `extraHTTPHeaders` en un proyecto `api` de `playwright.config.ts
 ### Spec
 
 ```typescript
-import { test, expect } from '@fixtures';
+import { test, expect } from '@fixtures/api';
 import { allureMeta, Severity } from '@utils/allure';
 
 test.describe('Orders API', { tag: ['@orders', '@api'] }, () => {

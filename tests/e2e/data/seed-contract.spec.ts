@@ -1,25 +1,22 @@
 import { test, expect } from '@fixtures';
-import type { Seed } from '@fixtures';
 import { expectedTotals } from '@data/pricing';
 import { products } from '@data/products';
-import type { ProductPage } from '@pages/ProductPage';
+import { CartLine, OrderSummary } from '@questions';
+import { AddToCart, Navigate, Seed } from '@tasks';
+import type { Activity } from '@screenplay';
+import { CartUI } from '@ui';
 import { allureMeta, Severity } from '@utils/allure';
 import { markKnownDefect } from '@utils/knownDefect';
 
 const product = products.sylviaCapri;
 const quantity = 2;
 const expected = expectedTotals([{ product, quantity }]);
+const cartSummary = OrderSummary.of('cart');
 
-type Arranger = (fixtures: { productPage: ProductPage; seed: Seed }) => Promise<void>;
-
-const arrangers: Record<string, Arranger> = {
-  'created through the UI': async ({ productPage }) => {
-    await productPage.gotoProduct(product.sku);
-    await productPage.addToCartWith({ size: 'M', quantity });
-  },
-  'seeded with seed.cart': async ({ seed }) => {
-    await seed.cart([{ product, quantity, size: 'M' }]);
-  },
+/** Two ways to arrange the same cart: they must be indistinguishable in the UI. */
+const arrangers: Record<string, readonly Activity[]> = {
+  'created through the UI': [Navigate.toProduct(product.sku), AddToCart.with({ size: 'M', quantity })],
+  'seeded with Seed.cart': [Seed.cart([{ product, quantity, size: 'M' }])],
 };
 
 test.describe('Seed contract', { tag: ['@cart'] }, () => {
@@ -31,22 +28,21 @@ test.describe('Seed contract', { tag: ['@cart'] }, () => {
     test(
       `a cart ${source} shows the reference name, quantity and totals`,
       { tag: ['@regression'] },
-      async ({ productPage, seed, cartPage }) => {
+      async ({ shopper }) => {
         await allureMeta({ story: 'Seeded cart equals UI cart', severity: Severity.CRITICAL });
-        await arrange({ productPage, seed });
+        const line = CartLine.of(product.name);
+        await shopper.attemptsTo(...arrange);
 
-        await cartPage.goto();
+        await shopper.attemptsTo(Navigate.toCart());
 
-        await expect(cartPage.lines).toHaveCount(1);
-        await expect(cartPage.line(product.name)).toBeVisible();
-        await expect.poll(() => cartPage.quantity(product.name)).toBe(quantity);
-        await expect
-          .poll(() => cartPage.options(product.name))
-          .toContain(`Size: M | Color: ${product.color}`);
-        await expect.poll(() => cartPage.unitPrice(product.name)).toBe(product.price);
-        await expect.poll(() => cartPage.lineSubtotal(product.name)).toBe(expected.subtotal);
-        await expect.poll(() => cartPage.summary.subtotal()).toBe(expected.subtotal);
-        await expect.poll(() => cartPage.summary.total()).toBe(expected.total);
+        await expect(shopper.sees(CartUI.lines)).toHaveCount(1);
+        await expect(shopper.sees(CartUI.line(product.name))).toBeVisible();
+        await expect.poll(() => shopper.asks(line.quantity())).toBe(quantity);
+        await expect.poll(() => shopper.asks(line.options())).toContain(`Size: M | Color: ${product.color}`);
+        await expect.poll(() => shopper.asks(line.unitPrice())).toBe(product.price);
+        await expect.poll(() => shopper.asks(line.subtotal())).toBe(expected.subtotal);
+        await expect.poll(() => shopper.asks(cartSummary.subtotal())).toBe(expected.subtotal);
+        await expect.poll(() => shopper.asks(cartSummary.total())).toBe(expected.total);
       },
     );
   }
@@ -58,7 +54,7 @@ test.describe('Seed contract', { tag: ['@cart'] }, () => {
   test(
     'LUMA-34 tax rounds half-up on half-cent subtotals',
     { tag: ['@regression', '@known-defect'] },
-    async ({ seed, cartPage }, testInfo) => {
+    async ({ shopper }, testInfo) => {
       await allureMeta({ story: 'Tax rounding', severity: Severity.MINOR, tms: 'LUMA-34' });
       markKnownDefect(testInfo, {
         id: 'LUMA-34',
@@ -68,13 +64,13 @@ test.describe('Seed contract', { tag: ['@cart'] }, () => {
       });
       const halfCentProduct = { ...product, price: 0.15 };
       const expectedTax = expectedTotals([{ product: halfCentProduct }]).tax;
-      await seed.cart([{ product: halfCentProduct, size: 'M' }]);
+      await shopper.attemptsTo(Seed.cart([{ product: halfCentProduct, size: 'M' }]));
 
-      await cartPage.goto();
+      await shopper.attemptsTo(Navigate.toCart());
 
-      await expect(cartPage.lines).toHaveCount(1);
-      await expect.poll(() => cartPage.summary.subtotal()).toBe(0.15);
-      await expect.poll(() => cartPage.summary.tax()).toBe(expectedTax);
+      await expect(shopper.sees(CartUI.lines)).toHaveCount(1);
+      await expect.poll(() => shopper.asks(cartSummary.subtotal())).toBe(0.15);
+      await expect.poll(() => shopper.asks(cartSummary.tax())).toBe(expectedTax);
     },
   );
 });

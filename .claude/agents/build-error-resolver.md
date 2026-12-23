@@ -55,17 +55,19 @@ For each error:
 
 ### 3. Common Fixes
 
-| Error                                                      | Fix                                                                              |
-| ---------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `implicitly has 'any' type`                                | Add type annotation                                                              |
-| `Object is possibly 'undefined'`                           | Optional chaining `?.` or null check                                             |
-| `Property does not exist`                                  | Add to interface or use optional `?`                                             |
-| `Cannot find module`                                       | Check tsconfig paths, install package, or fix import path                        |
-| `Type 'X' not assignable to 'Y'`                           | Parse/convert type or fix the type                                               |
-| `Generic constraint`                                       | Add `extends { ... }`                                                            |
-| `Decorators are not valid here` / `@step` signature errors | Check the method is `async` and returns `Promise<...>` (see `src/utils/step.ts`) |
-| Unknown fixture in a spec                                  | Register it in `src/fixtures/index.ts` (interface + `base.extend`)               |
-| `'await' outside async`                                    | Add `async` keyword                                                              |
+| Error                                                      | Fix                                                                                                       |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `implicitly has 'any' type`                                | Add type annotation                                                                                       |
+| `Object is possibly 'undefined'`                           | Optional chaining `?.` or null check                                                                      |
+| `Property does not exist`                                  | Add to interface or use optional `?`                                                                      |
+| `Cannot find module`                                       | Check tsconfig paths, install package, or fix import path                                                 |
+| `Type 'X' not assignable to 'Y'`                           | Parse/convert type or fix the type                                                                        |
+| `Generic constraint`                                       | Add `extends { ... }`                                                                                     |
+| `Decorators are not valid here` / `@step` signature errors | Check the method is `async` and returns `Promise<...>` (see `src/utils/step.ts`; only API clients use it) |
+| Unknown fixture in a spec                                  | Specs only get `shopper`/`user`; old page fixtures are now tasks/questions                                |
+| `Cannot find module '@pages/...'` / `@components/...`      | Gone: import from `@ui`, `@tasks`, `@questions`, `@interactions` barrels                                  |
+| `<Actor> cannot <Ability>`                                 | Add the ability to `whoCan(...)` of `shopper` in `src/fixtures/index.ts`                                  |
+| `'await' outside async`                                    | Add `async` keyword                                                                                       |
 
 ## DO and DON'T
 
@@ -116,7 +118,7 @@ npx eslint . --fix
 ## When NOT to Use
 
 - Code needs refactoring → use `refactor-cleaner`
-- Page object or fixture redesign → use `pom-architect`
+- Targets, tasks, questions, abilities or fixture redesign → use `screenplay-architect`
 - Tests failing at runtime (deterministic) → use `playwright-test-healer`; intermittent → `flaky-test-hunter`
 - Security issues → use `security-reviewer`
 

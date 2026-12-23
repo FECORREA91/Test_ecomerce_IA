@@ -1,6 +1,8 @@
 import * as fs from 'node:fs';
 import { test, expect } from '@fixtures';
 import { products } from '@data/products';
+import { Navigate, Seed } from '@tasks';
+import { CartUI, HomeUI } from '@ui';
 import { allureMeta, Severity } from '@utils/allure';
 
 /**
@@ -54,31 +56,33 @@ test.describe('Luma visual regression', { tag: ['@regression', '@visual'] }, () 
     await allureMeta({ epic: 'Luma Storefront', feature: 'Visual regression' });
   });
 
-  test('home hero matches the baseline', async ({ homePage }, testInfo) => {
+  test('home hero matches the baseline', async ({ shopper }, testInfo) => {
     await allureMeta({ story: 'Home hero', severity: Severity.NORMAL });
     skipWithoutLinuxBaseline(testInfo.snapshotPath('home-hero.png'));
-    await homePage.goto();
-    await expect(homePage.heroHeading).toBeVisible();
-    await expect(homePage.heroShopLink).toBeVisible();
+    await shopper.attemptsTo(Navigate.toHome());
+    await expect(shopper.sees(HomeUI.heroHeading)).toBeVisible();
+    await expect(shopper.sees(HomeUI.heroShopLink)).toBeVisible();
 
     // The hero is static text on a CSS background: nothing to mask.
-    await expect(homePage.hero).toHaveScreenshot('home-hero.png', {
+    await expect(shopper.sees(HomeUI.hero)).toHaveScreenshot('home-hero.png', {
       animations: 'disabled',
       caret: 'hide',
       maxDiffPixelRatio: DIFF_THRESHOLD,
     });
   });
 
-  test('seeded cart order summary matches the baseline', async ({ cartPage, seed }, testInfo) => {
+  test('seeded cart order summary matches the baseline', async ({ shopper }, testInfo) => {
     await allureMeta({ story: 'Cart order summary', severity: Severity.NORMAL });
     skipWithoutLinuxBaseline(testInfo.snapshotPath('cart-summary.png'));
-    await seed.cart([{ product: products.sylviaCapri, quantity: 2, size: 'M' }]);
-    await cartPage.goto();
-    await expect(cartPage.lines).toHaveCount(1);
-    await expect(cartPage.summaryBlock).toContainText('Order Summary');
+    await shopper.attemptsTo(
+      Seed.cart([{ product: products.sylviaCapri, quantity: 2, size: 'M' }]),
+      Navigate.toCart(),
+    );
+    await expect(shopper.sees(CartUI.lines)).toHaveCount(1);
+    await expect(shopper.sees(CartUI.summaryBlock)).toContainText('Order Summary');
 
     // Fixed seed and fixed catalog price: the totals are deterministic, nothing to mask.
-    await expect(cartPage.summaryBlock).toHaveScreenshot('cart-summary.png', {
+    await expect(shopper.sees(CartUI.summaryBlock)).toHaveScreenshot('cart-summary.png', {
       animations: 'disabled',
       caret: 'hide',
       maxDiffPixelRatio: DIFF_THRESHOLD,

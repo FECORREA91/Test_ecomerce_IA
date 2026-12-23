@@ -5,13 +5,13 @@
 ## Flujo por feature
 
 0. **Investigar y reutilizar**
-   - Revisa page objects, componentes, fixtures y datos existentes antes de crear nada.
+   - Revisa Targets (`src/ui`), interacciones, tareas, preguntas, habilidades, fixtures y datos existentes antes de crear nada.
    - Ante dudas de API, consulta la documentación oficial de la versión instalada (`playwright.dev/docs`, `allurereport.org/docs`) en vez de suponer.
    - Si falta una utilidad (fechas, datos falsos, clientes API), busca una librería probada antes de escribirla.
 
-1. **Planificar pruebas**: `/qa-plan` (agente `qa-planner`). Escenarios, prioridad, tags, datos y cambios en el POM. Esperar confirmación.
+1. **Planificar pruebas**: `/qa-plan` (agente `qa-planner`). Escenarios, prioridad, tags, datos y cambios en la capa Screenplay (Targets, tareas, preguntas). Esperar confirmación.
 
-2. **Modelar pantallas**: `/qa-page` (agente `pom-architect`) para cada pantalla o componente nuevo.
+2. **Modelar pantallas**: `/qa-page` (agente `screenplay-architect`) para cada pantalla nueva: UI map con Targets, tareas y preguntas.
 
 3. **Automatizar**: `/qa-test` (agente `qa-test-writer`).
    - Ver cada test fallar una vez (romper la aserción) para confirmar que verifica algo.

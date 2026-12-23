@@ -1,4 +1,7 @@
 import { test, expect } from '@fixtures';
+import { Newsletter, NewsletterSubscribers, ProductCards } from '@questions';
+import { Navigate, SubscribeToNewsletter } from '@tasks';
+import { HomeUI } from '@ui';
 import { allureMeta, Severity } from '@utils/allure';
 import { markKnownDefect } from '@utils/knownDefect';
 
@@ -8,53 +11,53 @@ const INVALID_EMAIL_MESSAGE = /@|email/i;
 const LETTER_OR_DIGIT = /[\p{L}\p{N}]/u;
 
 test.describe('Home', { tag: ['@home'] }, () => {
-  test.beforeEach(async ({ homePage }) => {
+  test.beforeEach(async ({ shopper }) => {
     await allureMeta({ epic: 'Luma Storefront', feature: 'Home', owner: 'qa-team' });
-    await homePage.goto();
+    await shopper.attemptsTo(Navigate.toHome());
   });
 
   test(
     'LUMA-19 an invalid newsletter email is not subscribed',
     { tag: ['@regression'] },
-    async ({ homePage, storage }) => {
+    async ({ shopper }) => {
       await allureMeta({ story: 'Newsletter', severity: Severity.MINOR, tms: 'LUMA-19' });
 
       // The field is type=email and required: the browser blocks the submit, with no alert.
-      await homePage.subscribeToNewsletter(INVALID_EMAIL);
+      await shopper.attemptsTo(SubscribeToNewsletter.withEmail(INVALID_EMAIL));
 
-      await expect.poll(() => homePage.newsletterValidationMessage()).toMatch(INVALID_EMAIL_MESSAGE);
-      await expect(homePage.newsletterMessage).toBeEmpty();
-      await expect.poll(() => storage.newsletterSubscribers()).toEqual([]);
+      await expect.poll(() => shopper.asks(Newsletter.validationMessage())).toMatch(INVALID_EMAIL_MESSAGE);
+      await expect(shopper.sees(HomeUI.newsletterMessage)).toBeEmpty();
+      await expect.poll(() => shopper.asks(NewsletterSubscribers.all())).toEqual([]);
     },
   );
 
   test(
     'LUMA-20 a valid newsletter email is subscribed',
     { tag: ['@regression'] },
-    async ({ homePage, user, storage }) => {
+    async ({ shopper, user }) => {
       await allureMeta({ story: 'Newsletter', severity: Severity.MINOR, tms: 'LUMA-20' });
 
-      await homePage.subscribeToNewsletter(user.email);
+      await shopper.attemptsTo(SubscribeToNewsletter.withEmail(user.email));
 
-      await expect(homePage.newsletterMessage).toHaveText('Thank you for subscribing!');
-      await expect.poll(() => storage.newsletterSubscribers()).toEqual([user.email]);
+      await expect(shopper.sees(HomeUI.newsletterMessage)).toHaveText('Thank you for subscribing!');
+      await expect.poll(() => shopper.asks(NewsletterSubscribers.all())).toEqual([user.email]);
     },
   );
 
   test(
     'LUMA-28 Hot Sellers has no repeated products',
     { tag: ['@regression', '@known-defect'] },
-    async ({ homePage }, testInfo) => {
+    async ({ shopper }, testInfo) => {
       await allureMeta({ story: 'Hot Sellers', severity: Severity.MINOR, tms: 'LUMA-28' });
       markKnownDefect(testInfo, {
         id: 'LUMA-28',
         summary: '"Lucia Cross-Fit Bra" aparece dos veces en Hot Sellers',
         errorPattern: /Expected: 8\s+Received: 7/,
       });
-      await expect(homePage.hotSellers.cards).toHaveCount(8);
-      await expect(homePage.hotSellers.cards.first()).toBeVisible();
+      await expect(shopper.sees(HomeUI.hotSellers.cards)).toHaveCount(8);
+      await expect(shopper.sees(HomeUI.hotSellers.cards).first()).toBeVisible();
 
-      const names = await homePage.hotSellers.names();
+      const names = await shopper.asks(ProductCards.namesIn(HomeUI.hotSellers));
       expect(names).toHaveLength(8);
 
       expect(new Set(names).size).toBe(names.length);
@@ -64,7 +67,7 @@ test.describe('Home', { tag: ['@home'] }, () => {
   test(
     'LUMA-30 header and footer have no dead links',
     { tag: ['@regression', '@known-defect'] },
-    async ({ homePage }, testInfo) => {
+    async ({ shopper }, testInfo) => {
       await allureMeta({ story: 'Links', severity: Severity.MINOR, tms: 'LUMA-30' });
       markKnownDefect(testInfo, {
         id: 'LUMA-30',
@@ -72,17 +75,17 @@ test.describe('Home', { tag: ['@home'] }, () => {
           'Sale, Our Story, Careers, Press, Contact Us, Shipping & Returns, Size Guide, Wishlist y redes apuntan a "#"',
         errorPattern: /a\[href="#"\][\s\S]*Expected: 0\s+Received: \d+/,
       });
-      await expect(homePage.hotSellers.cards.first()).toBeVisible();
+      await expect(shopper.sees(HomeUI.hotSellers.cards).first()).toBeVisible();
 
       // "Sign In" also uses href="#" but it opens the modal, so it is not counted.
-      await expect(homePage.deadLinks).toHaveCount(0);
+      await expect(shopper.sees(HomeUI.deadLinks)).toHaveCount(0);
     },
   );
 
   test(
     'LUMA-32 social links have an accessible name',
     { tag: ['@regression', '@a11y', '@known-defect'] },
-    async ({ homePage }, testInfo) => {
+    async ({ shopper }, testInfo) => {
       await allureMeta({ story: 'Social links', severity: Severity.MINOR, tms: 'LUMA-32' });
       markKnownDefect(testInfo, {
         id: 'LUMA-32',
@@ -90,11 +93,11 @@ test.describe('Home', { tag: ['@home'] }, () => {
         // The icon font leaves a private-use glyph as the whole name: no letters or digits between the quotes.
         errorPattern: /toHaveAccessibleName[\s\S]*Received string:\s+"[^"\p{L}\p{N}]*"/u,
       });
-      await expect(homePage.socialLinks).toHaveCount(4);
+      await expect(shopper.sees(HomeUI.socialLinks)).toHaveCount(4);
 
       // The icon font injects a private-use glyph into the name; a real name has letters or digits.
       for (let index = 0; index < 4; index++) {
-        await expect(homePage.socialLinks.nth(index)).toHaveAccessibleName(LETTER_OR_DIGIT);
+        await expect(shopper.sees(HomeUI.socialLinks).nth(index)).toHaveAccessibleName(LETTER_OR_DIGIT);
       }
     },
   );

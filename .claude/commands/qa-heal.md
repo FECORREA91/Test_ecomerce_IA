@@ -12,7 +12,7 @@ $ARGUMENTS
 1. Si hay una ejecución previa, lee primero `test-results/**/error-context.md` y el trace (skill `playwright-trace`).
 2. Ejecuta y depura los tests que fallan en chromium.
 3. Clasifica cada fallo: **defecto del test**, **defecto de la app** o **entorno**.
-   - Test: corrige en el page object o componente (nunca selectores en el spec).
+   - Test: corrige el Target en `src/ui/` o la tarea/interacción afectada (nunca selectores ni `page` en el spec).
    - App: no cambies la aserción; repórtalo y marca `test.fixme()` + `allureMeta({ issue })` solo si hay un issue.
    - Entorno: repórtalo sin tocar código.
 4. Verifica: `npx playwright test <spec> --project=chromium --repeat-each=3` y `npm run verify`.

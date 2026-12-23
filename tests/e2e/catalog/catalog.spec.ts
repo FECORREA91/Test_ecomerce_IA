@@ -1,6 +1,15 @@
 import { test, expect } from '@fixtures';
-import type { Category } from '@pages/CategoryPage';
-import type { NavItem } from '@components/HeaderComponent';
+import {
+  CurrentPage,
+  FocusedElement,
+  ProductCards,
+  ProductDetails,
+  RecordedAnalyticsEvents,
+} from '@questions';
+import { Navigate, OpenProduct, ReachHotSellers, RecordAnalytics, Search } from '@tasks';
+import { Press } from '@interactions';
+import { CategoryUI, HomeUI, ProductUI } from '@ui';
+import type { Category, NavItem } from '@ui';
 import { allureMeta, Severity } from '@utils/allure';
 import { markKnownDefect } from '@utils/knownDefect';
 
@@ -31,14 +40,16 @@ test.describe('Catalog', { tag: ['@catalog'] }, () => {
     test(
       `LUMA-08 "${item}" leads to the ${target} category`,
       { tag: ['@regression'] },
-      async ({ homePage }) => {
+      async ({ shopper }) => {
         await allureMeta({ story: 'Navigation', severity: Severity.NORMAL, tms: 'LUMA-08' });
         test.info().annotations.push({ type: 'note', description: note });
-        await homePage.goto();
+        await shopper.attemptsTo(Navigate.toHome());
 
-        await homePage.header.navigateTo(item);
+        await shopper.attemptsTo(Navigate.usingTheMainMenu(item));
 
-        await expect.poll(() => homePage.url).toMatch(new RegExp(`/category-${target}\\.html$`));
+        await expect
+          .poll(() => shopper.asks(CurrentPage.url()))
+          .toMatch(new RegExp(`/category-${target}\\.html$`));
       },
     );
   }
@@ -47,12 +58,12 @@ test.describe('Catalog', { tag: ['@catalog'] }, () => {
     test(
       `LUMA-09 the ${category} category lists products and a card opens its product page`,
       { tag: ['@regression'] },
-      async ({ categoryPage, productPage }) => {
+      async ({ shopper }) => {
         await allureMeta({ story: 'Category listing', severity: Severity.NORMAL, tms: 'LUMA-09' });
-        await categoryPage.gotoCategory(category);
-        await expect(categoryPage.products.cards.first()).toBeVisible();
-        const names = await categoryPage.products.names();
-        const prices = await categoryPage.products.prices();
+        await shopper.attemptsTo(Navigate.toCategory(category));
+        await expect(shopper.sees(CategoryUI.products.cards).first()).toBeVisible();
+        const names = await shopper.asks(ProductCards.namesIn(CategoryUI.products));
+        const prices = await shopper.asks(ProductCards.pricesIn(CategoryUI.products));
         expect(names.length).toBeGreaterThan(0);
         expect(prices.length).toBeGreaterThan(0);
         const [name] = names;
@@ -60,10 +71,10 @@ test.describe('Catalog', { tag: ['@catalog'] }, () => {
         if (name === undefined || price === undefined)
           throw new Error('The listing returned no name or price');
 
-        await categoryPage.openProduct(name);
+        await shopper.attemptsTo(OpenProduct.fromTheListing(name));
 
-        await expect(productPage.name).toHaveText(name);
-        await expect.poll(() => productPage.unitPrice()).toBe(price);
+        await expect(shopper.sees(ProductUI.name)).toHaveText(name);
+        await expect.poll(() => shopper.asks(ProductDetails.unitPrice())).toBe(price);
       },
     );
   }
@@ -71,19 +82,19 @@ test.describe('Catalog', { tag: ['@catalog'] }, () => {
   test(
     'LUMA-10 searching a term shows only matching products',
     { tag: ['@regression', '@known-defect'] },
-    async ({ homePage, categoryPage }, testInfo) => {
+    async ({ shopper }, testInfo) => {
       await allureMeta({ story: 'Search', severity: Severity.NORMAL, tms: 'LUMA-10' });
       markKnownDefect(testInfo, {
         id: 'LUMA-10',
         summary: 'la búsqueda siempre redirige a category-women.html sin filtrar por el término',
         errorPattern: /Expected substring: "capri"/,
       });
-      await homePage.goto();
+      await shopper.attemptsTo(Navigate.toHome());
 
-      await homePage.header.search(SEARCH_TERM);
+      await shopper.attemptsTo(Search.theStoreFor(SEARCH_TERM));
 
-      await expect(categoryPage.products.cards.first()).toBeVisible();
-      const names = await categoryPage.products.names();
+      await expect(shopper.sees(CategoryUI.products.cards).first()).toBeVisible();
+      const names = await shopper.asks(ProductCards.namesIn(CategoryUI.products));
       expect(names.length).toBeGreaterThan(0);
       for (const name of names) {
         expect(name.toLowerCase()).toContain(SEARCH_TERM);
@@ -94,15 +105,16 @@ test.describe('Catalog', { tag: ['@catalog'] }, () => {
   test(
     'LUMA-10 searching records a search event with the term',
     { tag: ['@regression', '@analytics'] },
-    async ({ homePage, dataLayer }) => {
+    async ({ shopper }) => {
       await allureMeta({ story: 'Search', severity: Severity.NORMAL, tms: 'LUMA-10' });
-      await dataLayer.recordAcrossPages();
-      await homePage.goto();
+      await shopper.attemptsTo(RecordAnalytics.acrossPages(), Navigate.toHome());
 
-      await homePage.header.search(SEARCH_TERM);
+      await shopper.attemptsTo(Search.theStoreFor(SEARCH_TERM));
 
-      await expect.poll(async () => (await dataLayer.recordedEventsOf('search')).length).toBe(1);
-      const [event] = await dataLayer.recordedEventsOf('search');
+      await expect
+        .poll(async () => (await shopper.asks(RecordedAnalyticsEvents.named('search'))).length)
+        .toBe(1);
+      const [event] = await shopper.asks(RecordedAnalyticsEvents.named('search'));
       expect(event?.search).toMatchObject({ term: SEARCH_TERM });
     },
   );
@@ -110,39 +122,40 @@ test.describe('Catalog', { tag: ['@catalog'] }, () => {
   test(
     'LUMA-31 Hot Sellers cards can be reached and opened with the keyboard',
     { tag: ['@regression', '@a11y', '@known-defect'] },
-    async ({ homePage }, testInfo) => {
+    async ({ shopper }, testInfo) => {
       await allureMeta({ story: 'Keyboard access', severity: Severity.NORMAL, tms: 'LUMA-31' });
       markKnownDefect(testInfo, {
         id: 'LUMA-31',
         summary: 'las tarjetas son div con onclick, sin role ni tabindex: el teclado no las alcanza',
         errorPattern: /Expected: true\s+Received: false/,
       });
-      await homePage.goto();
-      await expect(homePage.hotSellers.cards.first()).toBeVisible();
-      await expect(homePage.hotSellers.cards).toHaveCount(8);
+      await shopper.attemptsTo(Navigate.toHome());
+      await expect(shopper.sees(HomeUI.hotSellers.cards).first()).toBeVisible();
+      await expect(shopper.sees(HomeUI.hotSellers.cards)).toHaveCount(8);
 
-      const reachedCard = await homePage.openHotSellerWithKeyboard();
+      await shopper.attemptsTo(ReachHotSellers.withTheKeyboard());
 
-      expect(reachedCard).toBe(true);
-      await expect.poll(() => homePage.url).toContain('/product.html');
+      expect(await shopper.asks(FocusedElement.isWithin(HomeUI.hotSellers.cards))).toBe(true);
+      await shopper.attemptsTo(Press.key('Enter'));
+      await expect.poll(() => shopper.asks(CurrentPage.url())).toContain('/product.html');
     },
   );
 
   test(
     'LUMA-31 product sizes are exposed as radios',
     { tag: ['@regression', '@a11y', '@known-defect'] },
-    async ({ productPage }, testInfo) => {
+    async ({ shopper }, testInfo) => {
       await allureMeta({ story: 'Keyboard access', severity: Severity.NORMAL, tms: 'LUMA-31' });
       markKnownDefect(testInfo, {
         id: 'LUMA-31',
         summary: 'las tallas son div clicables, no radios',
         errorPattern: /getByRole\('radio'\)[\s\S]*Expected: 5\s+Received: 0/,
       });
-      await productPage.gotoProduct('LLWP11.1-28');
-      await expect(productPage.name).toBeVisible();
-      await expect(productPage.sizeOption('M')).toBeVisible();
+      await shopper.attemptsTo(Navigate.toProduct('LLWP11.1-28'));
+      await expect(shopper.sees(ProductUI.name)).toBeVisible();
+      await expect(shopper.sees(ProductUI.sizeOption('M'))).toBeVisible();
 
-      await expect(productPage.sizeRadios).toHaveCount(5);
+      await expect(shopper.sees(ProductUI.sizeRadios)).toHaveCount(5);
     },
   );
 });

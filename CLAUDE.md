@@ -4,7 +4,7 @@ Guía para Claude Code en este repositorio de automatización de QA. Las reglas 
 
 @AGENTS.md
 
-Detalle en `.claude/rules/` y en las skills `playwright-pom`, `allure-reporting`, `playwright-stability`, `playwright-api-testing`, `visual-a11y-testing`, `test-data-management`, `playwright-ci` y `playwright-trace`.
+Detalle en `.claude/rules/` y en las skills `playwright-screenplay`, `allure-reporting`, `playwright-stability`, `playwright-api-testing`, `visual-a11y-testing`, `test-data-management`, `playwright-ci` y `playwright-trace`.
 
 ## Agentes y comandos
 
@@ -16,11 +16,11 @@ Git y PRs: `/pr` para abrir un PR, `/code-review <PR>` para revisarlo.
 
 ## Playwright Test Agents (MCP)
 
-Los agentes `playwright-test-planner`, `playwright-test-generator` y `playwright-test-healer` son los oficiales de Playwright (`npx playwright init-agents --loop=claude`), con una sección final "Convenciones de este repo" que los adapta al POM. Usan el servidor MCP `playwright-test` de `.mcp.json`, que ejecuta la versión de Playwright instalada en el proyecto.
+Los agentes `playwright-test-planner`, `playwright-test-generator` y `playwright-test-healer` son los oficiales de Playwright (`npx playwright init-agents --loop=claude`), con una sección final "Convenciones de este repo" que los adapta a Screenplay (Targets en `src/ui`, tareas y preguntas; el healer corrige Targets y nunca afloja aserciones). Usan el servidor MCP `playwright-test` de `.mcp.json`, que ejecuta la versión de Playwright instalada en el proyecto.
 
 Si los regeneras con `init-agents`, vuelve a añadir esa sección y restaura `.mcp.json` (el comando lo sobrescribe con `npx`).
 
 ## Guardas automáticas (hooks)
 
 - `secrets-guard.js` (PreToolUse): bloquea lecturas, comandos de shell y búsquedas que tocan `.env*` (salvo `.env.example`) o `.auth/`.
-- `playwright-guard.js` (PostToolUse): señala antipatrones de Playwright/POM en cada archivo editado o generado. Si salta, corrige antes de seguir.
+- `playwright-guard.js` (PostToolUse): señala antipatrones de Playwright/Screenplay en cada archivo editado o generado. Si salta, corrige antes de seguir.
