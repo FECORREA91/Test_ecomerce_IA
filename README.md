@@ -38,22 +38,22 @@ Requisitos: Node.js 20+ (CI usa Node 26). Allure 3 es un paquete de Node: no hac
 
 58 tests por navegador + 21 de API. `@smoke`: 7 journeys críticos.
 
-### Resultados (2026-12-22)
+### Resultados
 
-Suite Screenplay contra Luma, sin reintentos (`--retries=0`):
+Primera ejecución en GitHub Actions (2026-12-23, `push` a `main`, 3 navegadores × 2 shards + api). Reporte: <https://fecorrea91.github.io/Test_ecomerce_IA/>
 
-| Proyecto | Resultado                                                                                                       |
-| -------- | --------------------------------------------------------------------------------------------------------------- |
-| chromium | 58/58 en verde (12 son defectos conocidos que fallan por la causa esperada y sus `errorPattern` siguen casando) |
-| api      | 21/21 en verde (`--repeat-each=5`: 105/105)                                                                     |
-| firefox  | Pendiente de volver a ejecutar tras la migración (última ejecución: 51 en verde, 7 omitidos)                    |
-| webkit   | Pendiente de volver a ejecutar tras la migración (última ejecución: 51 en verde, 7 omitidos)                    |
+| Proyecto | Pasados | Inestables | Omitidos | Fallidos |
+| -------- | ------: | ---------: | -------: | -------: |
+| chromium |      56 |          0 |        2 |        0 |
+| firefox  |      50 |          1 |        7 |        0 |
+| webkit   |      51 |          0 |        7 |        0 |
+| api      |      21 |          0 |        0 |        0 |
 
-En firefox y webkit se omiten 7 tests porque a11y y visual solo corren en chromium. Con 4 workers, el test de axe de la categoría _women_ (la página más pesada) superó una vez los 30 s por carga de CPU; con 2 workers (`--repeat-each=2`) da 10/10.
-
-Cada test nuevo se vio fallar al menos una vez (aserción o precondición rota a propósito) antes de darlo por bueno. Los specs de compra se repitieron con `--repeat-each=3` y analytics en webkit con `--repeat-each=10` (80/80).
-
-**Workers en local**: con 4 workers en una máquina de 8 hilos, Firefox satura la CPU y aparecen timeouts no deterministas (medido: 3-9 fallos de 50 con 4 workers, 50/50 con 2). CI usa 2 workers por celda. En local, para firefox/webkit: `npx playwright test --project=firefox --workers=2`.
+- Los 12 defectos conocidos cuentan como pasados: fallan por la causa esperada.
+- Omitidos: a11y y visual solo corren en chromium (7 en firefox y webkit). En CI tampoco corren los 2 visuales, porque solo hay baselines de Windows.
+- Inestable: LUMA-03 (checkout como invitado) en firefox pasó al reintentar.
+- En local (Windows, `--retries=0`): chromium 58/58 y api 21/21, también con `--repeat-each=5` (105/105).
+- **Workers**: con 4 workers en una máquina de 8 hilos, firefox satura la CPU y aparecen timeouts (3-9 fallos de 50; con 2 workers, 50/50). CI usa 2 workers por celda. En local: `npx playwright test --project=firefox --workers=2`.
 
 ## Defectos encontrados
 
@@ -145,8 +145,6 @@ Es una **implementación propia y ligera** (unas 150 líneas en `src/screenplay`
 
 ### Ejemplo
 
-Cada test tiene un **actor** (`shopper`) con tres **habilidades**: navegar (`BrowseTheWeb`), preparar y leer `localStorage` (`ManageBrowserStorage`) e inspeccionar la analítica (`InspectDataLayer`). El actor **realiza tareas** de negocio, compuestas de **interacciones** sobre **Targets**, y **responde preguntas** sobre el estado. El spec solo habla con el actor y afirma:
-
 ```typescript
 import { test, expect } from '@fixtures';
 import { LastDialog, OrderSummary } from '@questions';
@@ -169,20 +167,10 @@ test(
 );
 ```
 
-| Pieza                 | Dónde              | Responsabilidad                                                                                   |
-| --------------------- | ------------------ | ------------------------------------------------------------------------------------------------- |
-| `Actor`               | `src/screenplay`   | `attemptsTo` (cada actividad es un `test.step` anidado en Allure), `asks`, `sees`                 |
-| Habilidad (`Ability`) | `src/abilities`    | Envuelve `Page`, `localStorage` y `adobeDataLayer`; guarda el texto del último diálogo nativo     |
-| `Target`              | `src/ui`           | Locator con nombre legible (`the Add to Cart button`). Solo localiza                              |
-| Interacción           | `src/interactions` | Acción genérica sobre un Target (`Click.on(t).acceptingTheDialog()`, `Enter.theValue(v).into(t)`) |
-| Tarea                 | `src/tasks`        | Intención de negocio (`AddToCart.with({ size: 'M' })`, `Checkout.completeWith(...)`)              |
-| Pregunta              | `src/questions`    | Lee y devuelve un valor (`OrderSummary.of('cart').total()`, `StoredSession.email()`). No afirma   |
-
 ### Reglas que lo protegen
 
 - ESLint prohíbe importar `expect` en `src/screenplay`, `abilities`, `interactions`, `tasks`, `questions` y `ui`, y prohíbe `@playwright/test` en los specs E2E.
 - El hook `.claude/hooks/playwright-guard.js` señala selectores, `page`, `new Actor` o internals (`abilityTo`, `performAs`, `answeredBy`) en un spec, y cualquier archivo nuevo en `src/pages`/`src/components`.
-- Flujo de dependencias de un solo sentido: `spec → fixtures → tasks | questions → interactions → ui → abilities → screenplay → utils`.
 
 ### Cómo añadir una pantalla
 
@@ -226,7 +214,7 @@ Controles contra falsos verdes: el job `report` falla si el run ejecutó 0 tests
 
 Notas:
 
-- **Reporte público**: GitHub Pages publica el reporte Allure. En un repo público, cualquiera puede verlo. No adjuntes datos sensibles (la suite no lo hace: la contraseña nunca se adjunta).
+- **Reporte público**: GitHub Pages publica el reporte Allure en <https://fecorrea91.github.io/Test_ecomerce_IA/>. Cualquiera puede verlo, así que no adjuntes datos sensibles (la suite no lo hace: la contraseña nunca se adjunta).
 - **Baselines visuales en Linux**: solo hay baselines `chromium-win32`. En CI (Linux) los tests visuales se omiten con un aviso hasta que se generen con el contenedor oficial (comando en la cabecera de `tests/e2e/visual/home.visual.spec.ts`) y se suban.
 - Variables opcionales del repo: `vars.BASE_URL` y `vars.ENV_NAME`. La contraseña de prueba tiene un valor por defecto ficticio (`LUMA_TEST_PASSWORD`); no hace falta ningún secreto.
 - Dependabot actualiza npm y las acciones cada semana.
@@ -235,7 +223,6 @@ Notas:
 
 - Los specs importan `test` y `expect` desde `@fixtures`, usan solo el actor `shopper` (`attemptsTo`, `asks`, `sees`) y no contienen selectores ni `page`.
 - Los locators viven solo en Targets de `src/ui` (`getByRole` > `getByLabel` > `getByTestId` > CSS justificado). Luma no tiene `data-test` y muchos inputs carecen de `label` (defecto a11y), así que parte de los locators son `#id` con comentario de motivo.
-- Tareas, interacciones, preguntas y Targets nunca afirman (ESLint prohíbe importar `expect` en esas capas).
 - Cada test lleva `@smoke` o `@regression`, tag de feature, ID `LUMA-xx` en el título y `allureMeta` (`tms`, `owner`, `story`, `severity`).
 - Prohibido `waitForTimeout`, `networkidle`, XPath y `test.only`. ESLint lo verifica y el hook de Claude lo señala.
 - Los diálogos nativos se manejan con `Click.on(target).acceptingTheDialog()` (sobre `handleDialogDuring`) y su texto se lee con `LastDialog.message()`. Se propaga el error real de la acción y falla con un mensaje explícito si el diálogo no aparece.
@@ -271,83 +258,53 @@ Flujo típico para automatizar una feature con los agentes:
 | `/refactor-clean`          | `refactor-cleaner`        | Código muerto                                             |
 | `/pr`, `/code-review <PR>` | —                         | Abrir y revisar PRs                                       |
 
-### Agentes: qué hace cada uno y cuándo usarlo
+### Qué hizo cada agente en este proyecto
 
-Los agentes viven en `.claude/agents/`. Claude Code los invoca solo (según la matriz de `.claude/rules/common/agents.md`) o a través de los comandos de arriba.
+Sacado de los informes que cada agente entregó en las sesiones de Claude Code que construyeron la suite (26 invocaciones, 22 y 23 de diciembre de 2026). En orden de intervención:
 
-**Ciclo de automatización (P1)**
+| Agente                               | Para qué sirve                                                 | Qué hizo en este proyecto                                                                                                                                                                                                                         |
+| ------------------------------------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `qa-planner`                         | Plan de pruebas priorizado por riesgo a partir de una historia | Escribió `specs/luma.plan.md` desde la exploración: escenarios LUMA-xx con prioridad, tags y datos, en tres niveles (HTTP, UI con estado sembrado y journey completo solo para `@smoke`). Lo que no pudo confirmar lo dejó como pregunta abierta. |
+| `playwright-test-planner`            | Explorar la app en vivo con el navegador (MCP)                 | Se lanzó para cerrar las preguntas abiertas del plan y no pudo: el `.env` local apuntaba a otra app y la semilla no abría Luma. No inventó respuestas ni tocó archivos. De ahí sale la nota sobre `BASE_URL` de «Inicio rápido».                  |
+| `pom-architect` (retirado)           | Capa de pantallas de la primera versión                        | Creó 7 páginas, 3 componentes y los helpers de diálogos y precios. Después aplicó la revisión: los diálogos propagan el error real de la acción y `parsePrice` falla si no hay precio. Lo sustituyó Screenplay.                                   |
+| `test-data-engineer` (×2)            | Datos de prueba, factories y aislamiento                       | Creó productos, precios, factories con faker y la siembra de `localStorage`. En la segunda ronda separó las fixtures y añadió validadores de la forma de `localStorage` cuyos errores no muestran contraseñas.                                    |
+| `api-test-writer`                    | Tests HTTP y clientes tipados                                  | Creó `LumaSiteClient` y los 21 tests de API (rutas y contrato del catálogo): 105/105 con `--repeat-each=5`. Rompió dos aserciones a propósito para verlas fallar.                                                                                 |
+| `qa-test-writer` (×3)                | Specs con Allure y tags                                        | Dos en paralelo: compra (14 escenarios) y auth, home, catálogo y analítica (18 escenarios en 31 tests, 93/93 con `--repeat-each=3`). En la segunda ronda creó `markKnownDefect`.                                                                  |
+| `visual-a11y-tester` (×2)            | Regresión visual y accesibilidad (axe, WCAG 2.2 AA)            | Añadió axe en 5 páginas y 2 capturas de referencia. En la segunda ronda pasó a una línea base exacta de nodos por regla y página: el test falla si el número sube y también si baja.                                                              |
+| `flaky-test-hunter` (×2)             | Causa raíz de la intermitencia                                 | Encontró que el _prehiding_ de Adobe dejaba la página invisible 3 s y lo neutralizó en la fixture. Arregló una carrera entre lecturas y navegación en webkit (80/80) y dejó a11y solo en chromium.                                                |
+| `ci-pipeline-engineer` (×2)          | GitHub Actions                                                 | Reescribió el workflow para Luma: matriz por evento, sharding y Allure con historial en Pages. Después añadió controles contra falsos verdes (0 tests ejecutados = fallo), `persist-credentials: false` y `prettier --check`.                     |
+| `qa-code-reviewer` (×2)              | Revisión de specs y de la capa de pantallas                    | Primero detectó que `test.fail()` aceptaba fallos por cualquier causa, de donde salió `markKnownDefect`. Después revisó la migración a Screenplay: mismas aserciones en los 12 specs y nada crítico ni alto.                                      |
+| `silent-failure-hunter`              | Tests que pasan sin verificar nada                             | Revisó los 15 `test.fail()` y todos los `expect.poll`. Confirmó el problema de los defectos conocidos y señaló puntos débiles en diálogos y líneas base de accesibilidad.                                                                         |
+| `typescript-reviewer`                | Revisión del código de infraestructura                         | Encontró 3 problemas altos, entre ellos una promesa sin manejar en el helper de diálogos, y recomendó endurecer `tsconfig`.                                                                                                                       |
+| `security-reviewer` (×2)             | Secretos, artefactos y CI                                      | Antes del primer commit: 0 secretos y 18 vulnerabilidades transitivas en `npm audit`, hoy en 0. Antes de hacer público el repo: sin bloqueos; `.gitignore` cubre `.env`, sesiones y reportes, y los datos de prueba son ficticios.                |
+| `build-error-resolver`               | Errores de TypeScript                                          | Activó `noUncheckedIndexedAccess` y `noImplicitReturns` y corrigió los 15 errores resultantes sin usar `!`.                                                                                                                                       |
+| `refactor-cleaner`                   | Código muerto                                                  | Eliminó exports y un archivo sin uso, hizo privados 43 locators y descartó los falsos positivos de knip y depcheck.                                                                                                                               |
+| `allure-report-analyst`              | Ejecución y triage                                             | Ejecutó la suite completa (195 tests en 4 proyectos) y clasificó los fallos por causa: chromium y api en verde, timeouts de axe en firefox por CPU y una carrera en webkit. Esos dos casos pasaron a `flaky-test-hunter`.                         |
+| Agente general (sesión de migración) | Documentación y configuración de `.claude/`                    | Pasó la documentación y la configuración de `.claude/` a Screenplay: creó `screenplay-architect`, la skill y la regla `playwright-screenplay`, y retiró las de POM.                                                                               |
 
-| Agente                      | Qué hace                                                                                                                                                                     | Cuándo usarlo                                                                                     |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `qa-planner`                | Diseña el plan de pruebas a partir de una historia, criterios de aceptación o pantalla: escenarios priorizados por riesgo, tags, datos y Targets/tareas/preguntas necesarios | Antes de automatizar una feature nueva (`/qa-plan`, o `/jira` → `/qa-plan`)                       |
-| `playwright-test-planner`   | Explora la app en vivo con el navegador (MCP) y guarda el plan en `specs/`                                                                                                   | Cuando no hay historia ni documentación, solo una URL (`/qa-explore`)                             |
-| `api-test-writer`           | Escribe tests de API con el fixture `request` y clientes tipados en `src/api`                                                                                                | Cuando el escenario se puede validar sin UI (`/qa-api`)                                           |
-| `screenplay-architect`      | Crea la capa Screenplay de una pantalla: UI map con Targets, interacciones, tareas, preguntas y habilidades; refactoriza si crece                                            | Pantalla nueva, UI map o archivo de tareas de más de ~150 líneas, Targets duplicados (`/qa-page`) |
-| `test-data-engineer`        | Mantiene datos de prueba: `src/data`, factories con faker, siembra y aislamiento en paralelo                                                                                 | Un test necesita datos propios o hay colisiones entre tests paralelos (`/qa-data`)                |
-| `qa-test-writer`            | Escribe y mantiene specs sobre el actor `shopper`, con Allure y tags; los ejecuta y estabiliza                                                                               | Automatizar escenarios del plan o ampliar cobertura (`/qa-test`)                                  |
-| `playwright-test-generator` | Graba un escenario en el navegador (MCP) como borrador en `specs/drafts/` (nunca en `tests/`)                                                                                | Para acelerar un spec; `qa-test-writer` lo pasa después a Screenplay                              |
-| `qa-code-reviewer`          | Revisa specs, Targets, tareas, preguntas y fixtures: reglas Screenplay, aserciones, esperas, Allure                                                                          | Tras escribir código de pruebas y antes del PR (`/qa-review`)                                     |
-| `allure-report-analyst`     | Analiza `allure-results/` y produce el triage: fallos agrupados por causa, defecto de producto vs de test, flaky                                                             | Después de cada ejecución (`/qa-run`)                                                             |
-
-**Bloqueantes y salud de la suite (P0/P2)**
-
-| Agente                   | Qué hace                                                                                                       | Cuándo usarlo                                                              |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `playwright-test-healer` | Depura en vivo (MCP) un test roto y corrige el Target o la tarea afectada; nunca afloja aserciones             | Un test falla siempre porque cambió la UI (`/qa-heal`)                     |
-| `build-error-resolver`   | Arregla errores de TypeScript/compilación con cambios mínimos, sin tocar la arquitectura                       | `npm run verify` o el typecheck fallan (`/build-fix`)                      |
-| `security-reviewer`      | Busca credenciales, datos personales, adjuntos y traces sensibles, secretos en CI y flujos mutantes sin guarda | Antes de un commit que toque env, auth, datos, adjuntos, CI o `.gitignore` |
-| `flaky-test-hunter`      | Reproduce con repeticiones, traces e historial de Allure y corrige la causa raíz de la intermitencia           | Un test pasa y falla sin cambios de código (`/qa-flaky`)                   |
-| `silent-failure-hunter`  | Busca tests que pasan sin verificar nada: aserciones vacías o condicionales, errores tragados                  | Un test parece demasiado verde, o tras cambiar fixtures/helpers            |
-| `ci-pipeline-engineer`   | Mantiene GitHub Actions: sharding, caché, estrategia por evento, secretos, historial y publicación de Allure   | Cambios en `.github/workflows`, CI lento o fallos solo en CI (`/qa-ci`)    |
-| `visual-a11y-tester`     | Añade y mantiene regresión visual (`toHaveScreenshot`) y auditoría axe WCAG 2.2 AA                             | Cubrir una pantalla clave o revisar baselines (`/qa-visual`)               |
-
-**Mantenimiento del framework (P3)**
-
-| Agente                | Qué hace                                                                                                                                          | Cuándo usarlo                             |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `typescript-reviewer` | Revisa tipado, async y manejo de errores del código de infraestructura (`src/screenplay`, `abilities`, `fixtures`, `utils`, `api`, config, hooks) | Cambios en el núcleo o la infraestructura |
-| `refactor-cleaner`    | Detecta y elimina código muerto (Targets, tareas, preguntas, helpers o dependencias sin uso) con knip/depcheck/ts-prune                           | Limpieza periódica (`/refactor-clean`)    |
+- **La migración del código a Screenplay** (núcleo, 3 habilidades, 11 grupos de Targets, tareas y preguntas) la hizo Claude Code directamente, sin un agente. La revisaron `qa-code-reviewer` y `security-reviewer`.
+- **Todavía sin usar en este proyecto**: `screenplay-architect` (se creó en la migración), `playwright-test-generator` y `playwright-test-healer`.
 
 Desempates: falla siempre → `playwright-test-healer`; falla a veces → `flaky-test-hunter`. Hay historia → `qa-planner`; solo URL → `playwright-test-planner`. Se puede validar por API → `api-test-writer` antes que UI.
 
-### Cómo se construyó esta suite con los agentes
-
-| Fase          | Agente                                                                                  | Resultado                                                                                                            |
-| ------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Exploración   | navegador MCP                                                                           | `specs/luma.discovery.md`, evidencia y primeros defectos                                                             |
-| Plan          | `qa-planner`                                                                            | 33 escenarios priorizados (luego 34)                                                                                 |
-| API           | `api-test-writer`                                                                       | `LumaSiteClient`, 21 tests de rutas y catálogo                                                                       |
-| Datos         | `test-data-engineer`                                                                    | Siembra de `localStorage`, factories, data layer, guards de forma                                                    |
-| Specs         | `qa-test-writer`                                                                        | Journeys de compra, auth, home, catálogo, analítica; `markKnownDefect`                                               |
-| Visual y a11y | `visual-a11y-tester`                                                                    | axe con baseline de nodos, 2 baselines visuales                                                                      |
-| Estabilidad   | `flaky-test-hunter`                                                                     | Causa raíz del _prehiding_ de Adobe y de la carrera navegación/`evaluate` en webkit                                  |
-| CI            | `ci-pipeline-engineer`                                                                  | Workflow con dispatch manual, sharding, Allure en Pages                                                              |
-| Revisión      | `qa-code-reviewer`, `typescript-reviewer`, `silent-failure-hunter`, `security-reviewer` | 2 rondas de arreglos: defectos verificados por causa, diálogos, validación de `localStorage`, 0 vulnerabilidades npm |
-| Screenplay    | Claude Code, `qa-code-reviewer`, `security-reviewer`                                    | Núcleo, 3 habilidades, 11 UI maps, tareas y preguntas (sustituyen a la primera versión en POM); `.claude/` adaptado  |
-| Mantenimiento | `build-error-resolver`, `refactor-cleaner`                                              | `noUncheckedIndexedAccess`, 43 locators privatizados, código muerto fuera                                            |
-| Triage        | `allure-report-analyst`                                                                 | Ejecución completa clasificada por causa raíz                                                                        |
-
 ### Playwright Test Agents (MCP)
 
-Los agentes oficiales (planner, generator, healer) controlan un navegador real con el servidor MCP `playwright-test` (`.mcp.json`, usa la versión de Playwright del proyecto):
+Los agentes oficiales de Playwright (planner, generator y healer) controlan un navegador real con el servidor MCP `playwright-test` (`.mcp.json`, que usa la versión de Playwright del proyecto):
 
 1. **Planner** explora la app desde `tests/e2e/seed.spec.ts` y guarda `specs/<feature>.plan.md`.
 2. **Generator** graba cada escenario como borrador en `specs/drafts/` (ignorado por git, ESLint y Playwright).
-3. **qa-test-writer** promueve el borrador a un spec Screenplay (Targets, tareas y preguntas).
+3. **qa-test-writer** pasa el borrador a un spec Screenplay (Targets, tareas y preguntas).
 4. **Healer** depura los tests que fallan y corrige en la capa correcta.
 
-Comprueba con `/mcp` que `playwright-test` está conectado. El servidor lee `BASE_URL` del `.env`: si la semilla falla al buscar el título de Luma, revisa ese valor y reconecta.
+Comprueba con `/mcp` que `playwright-test` está conectado. El servidor lee `BASE_URL` del `.env`: si la semilla no encuentra el título de Luma, revisa ese valor y reconecta.
 
-### Inventario
+### Skills, reglas y hooks
 
-| Tipo                           | Contenido                                                                                                                                                                                                       |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Playwright Test Agents** (3) | `playwright-test-planner`, `playwright-test-generator`, `playwright-test-healer`                                                                                                                                |
-| **Agentes QA** (10)            | `qa-planner`, `screenplay-architect`, `qa-test-writer`, `qa-code-reviewer`, `flaky-test-hunter`, `allure-report-analyst`, `api-test-writer`, `test-data-engineer`, `visual-a11y-tester`, `ci-pipeline-engineer` |
-| **Agentes de soporte** (5)     | `security-reviewer`, `silent-failure-hunter`, `typescript-reviewer`, `build-error-resolver`, `refactor-cleaner`                                                                                                 |
-| **Skills** (8)                 | `playwright-screenplay`, `allure-reporting`, `playwright-stability`, `playwright-api-testing`, `test-data-management`, `visual-a11y-testing`, `playwright-ci`, `playwright-trace`                               |
-| **Reglas**                     | `playwright-screenplay`, `typescript-style`, `qa-security` + `common/{agents,testing,development-workflow,git-workflow}`                                                                                        |
-| **Hooks**                      | `playwright-guard.js`: señala antipatrones de Playwright/Screenplay en cada archivo editado. `secrets-guard.js`: bloquea lecturas, comandos y búsquedas sobre `.env*` (salvo `.env.example`) y `.auth/`         |
+| Tipo           | Contenido                                                                                                                                                                                               |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Skills** (8) | `playwright-screenplay`, `allure-reporting`, `playwright-stability`, `playwright-api-testing`, `test-data-management`, `visual-a11y-testing`, `playwright-ci`, `playwright-trace`                       |
+| **Reglas**     | `playwright-screenplay`, `typescript-style`, `qa-security` + `common/{agents,testing,development-workflow,git-workflow}`                                                                                |
+| **Hooks**      | `playwright-guard.js`: señala antipatrones de Playwright/Screenplay en cada archivo editado. `secrets-guard.js`: bloquea lecturas, comandos y búsquedas sobre `.env*` (salvo `.env.example`) y `.auth/` |
 
 ## Adaptar a otra aplicación
 
