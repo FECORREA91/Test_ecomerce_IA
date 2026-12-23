@@ -1,4 +1,4 @@
-# Test QA Automation whit IA
+# Test QA Automation with IA
 
 Framework de automatización de QA con **Playwright + TypeScript**, arquitectura **Screenplay** (actores, habilidades, tareas, interacciones y preguntas; implementación propia, sin dependencias extra) y reportería **Allure 3**, aplicado a la tienda demo **[Luma](https://luma.enablementadobe.com)**. Incluye una capa de **Claude Code** (agentes, skills, reglas, comandos y hooks) especializada en este stack, que se usó de punta a punta para construir y revisar la suite.
 
@@ -40,16 +40,16 @@ Requisitos: Node.js 20+ (CI usa Node 26). Allure 3 es un paquete de Node: no hac
 
 ### Resultados (2026-12-22)
 
-**Tras la migración a Screenplay** (chromium + api, `--retries=0`, contra Luma): 79 tests, 79 en verde. Los 12 defectos conocidos fallan por la causa esperada y los `errorPattern` siguen casando. En una ejecución con 4 workers el test de axe de la categoría _women_ (la página más pesada) superó los 30 s por carga de CPU. Repetido con 2 workers (`--repeat-each=2`) da 10/10, igual que la versión POM. Firefox y webkit no se han vuelto a ejecutar tras la migración.
+Suite Screenplay contra Luma, sin reintentos (`--retries=0`):
 
-Ejecución de referencia de la versión POM, sin reintentos (`--retries=0`):
+| Proyecto | Resultado                                                                                                       |
+| -------- | --------------------------------------------------------------------------------------------------------------- |
+| chromium | 58/58 en verde (12 son defectos conocidos que fallan por la causa esperada y sus `errorPattern` siguen casando) |
+| api      | 21/21 en verde (`--repeat-each=5`: 105/105)                                                                     |
+| firefox  | Pendiente de volver a ejecutar tras la migración (última ejecución: 51 en verde, 7 omitidos)                    |
+| webkit   | Pendiente de volver a ejecutar tras la migración (última ejecución: 51 en verde, 7 omitidos)                    |
 
-| Proyecto | Resultado                                                                   |
-| -------- | --------------------------------------------------------------------------- |
-| chromium | 58/58 en verde (12 son defectos conocidos que fallan por la causa esperada) |
-| firefox  | 51 en verde, 7 omitidos (a11y y visual solo corren en chromium)             |
-| webkit   | 51 en verde, 7 omitidos                                                     |
-| api      | 21/21 en verde (`--repeat-each=5`: 105/105)                                 |
+En firefox y webkit se omiten 7 tests porque a11y y visual solo corren en chromium. Con 4 workers, el test de axe de la categoría _women_ (la página más pesada) superó una vez los 30 s por carga de CPU; con 2 workers (`--repeat-each=2`) da 10/10.
 
 Cada test nuevo se vio fallar al menos una vez (aserción o precondición rota a propósito) antes de darlo por bueno. Los specs de compra se repitieron con `--repeat-each=3` y analytics en webkit con `--repeat-each=10` (80/80).
 
@@ -244,6 +244,12 @@ Notas:
 
 Todo vive en `.claude/` y se versiona con el proyecto. La matriz **tarea → agente → comando**, priorizada (P0 bloqueante → P3 mantenimiento) y con reglas de desempate, está en [`.claude/rules/common/agents.md`](.claude/rules/common/agents.md).
 
+Flujo típico para automatizar una feature con los agentes:
+
+```text
+/qa-plan o /qa-explore → /qa-api (si no necesita UI) → /qa-page → /qa-test → /qa-review → /qa-run → /qa-heal o /qa-flaky si algo falla
+```
+
 ### Comandos
 
 | Comando                    | Agente                    | Uso                                                       |
@@ -311,14 +317,13 @@ Desempates: falla siempre → `playwright-test-healer`; falla a veces → `flaky
 | Exploración   | navegador MCP                                                                           | `specs/luma.discovery.md`, evidencia y primeros defectos                                                             |
 | Plan          | `qa-planner`                                                                            | 33 escenarios priorizados (luego 34)                                                                                 |
 | API           | `api-test-writer`                                                                       | `LumaSiteClient`, 21 tests de rutas y catálogo                                                                       |
-| POM           | `pom-architect`                                                                         | 7 páginas, 4 componentes, helpers de diálogos y precios (migrado después a Screenplay)                               |
 | Datos         | `test-data-engineer`                                                                    | Siembra de `localStorage`, factories, data layer, guards de forma                                                    |
 | Specs         | `qa-test-writer`                                                                        | Journeys de compra, auth, home, catálogo, analítica; `markKnownDefect`                                               |
 | Visual y a11y | `visual-a11y-tester`                                                                    | axe con baseline de nodos, 2 baselines visuales                                                                      |
 | Estabilidad   | `flaky-test-hunter`                                                                     | Causa raíz del _prehiding_ de Adobe y de la carrera navegación/`evaluate` en webkit                                  |
 | CI            | `ci-pipeline-engineer`                                                                  | Workflow con dispatch manual, sharding, Allure en Pages                                                              |
 | Revisión      | `qa-code-reviewer`, `typescript-reviewer`, `silent-failure-hunter`, `security-reviewer` | 2 rondas de arreglos: defectos verificados por causa, diálogos, validación de `localStorage`, 0 vulnerabilidades npm |
-| Screenplay    | Claude Code + agente de documentación, `qa-code-reviewer`, `security-reviewer`          | Migración de POM a Screenplay: núcleo, 3 habilidades, 11 UI maps, tareas, preguntas; tooling de `.claude/` adaptado  |
+| Screenplay    | Claude Code, `qa-code-reviewer`, `security-reviewer`                                    | Núcleo, 3 habilidades, 11 UI maps, tareas y preguntas (sustituyen a la primera versión en POM); `.claude/` adaptado  |
 | Mantenimiento | `build-error-resolver`, `refactor-cleaner`                                              | `noUncheckedIndexedAccess`, 43 locators privatizados, código muerto fuera                                            |
 | Triage        | `allure-report-analyst`                                                                 | Ejecución completa clasificada por causa raíz                                                                        |
 
