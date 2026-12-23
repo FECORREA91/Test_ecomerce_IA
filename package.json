@@ -30,7 +30,7 @@
     "@eslint/js": "^10.0.1",
     "@faker-js/faker": "^10.6.0",
     "@playwright/test": "^1.63.0",
-    "@types/node": "^22.18.0",
+    "@types/node": "^26.6.12",
     "allure": "^3.34.1",
     "allure-js-commons": "^3.12.2",
     "allure-playwright": "^3.12.2",
