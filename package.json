@@ -29,7 +29,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
     "@faker-js/faker": "^10.6.0",
-    "@playwright/test": "^1.63.0",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^22.18.0",
     "allure": "^3.34.1",
     "allure-js-commons": "^3.12.2",
